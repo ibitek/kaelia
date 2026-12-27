@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0e12">
+<title>Kaelia Investments</title>
+<meta name="description" content="Podgląd na żywo bota, który handluje wirtualnymi pieniędzmi na prawdziwych cenach z Binance.">
+<link rel="icon" type="image/svg+xml" href="/inwestycje/ikona.svg">
+<link rel="preload" href="/inwestycje/fonts/saira-semi-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/inwestycje/style.css">
+<script type="module" src="/inwestycje/app.js"></script>
+</head>
+<body>
+<header>
+  <a class="logo" href="/"><img src="/inwestycje/ikona.svg" alt="" width="30" height="30"><span><b>KAELIA</b> INVESTMENTS</span></a>
+  <p id="live" role="status">Łączenie</p>
+</header>
+<main>
+  <section class="hero" aria-label="Stan konta">
+    <div>
+      <p class="demo">Wirtualne pieniądze, prawdziwe ceny</p>
+      <h1 id="eq">…</h1>
+      <p id="sub"></p>
+      <dl id="stats"></dl>
+    </div>
+    <figure>
+      <figcaption id="legend"></figcaption>
+      <div id="chart"></div>
+    </figure>
+  </section>
+  <p id="note" hidden></p>
+  <section aria-labelledby="hp">
+    <h2 id="hp">W co teraz gra</h2>
+    <p class="lead">Bot nie kupuje monet. Gra kontraktami na to, czy cena wzrośnie, czy spadnie.</p>
+    <div class="two" id="pos"></div>
+  </section>
+  <section class="two">
+    <div><h2>Ostatnio zamknięte</h2><div id="trades"></div></div>
+    <div><h2>Kto dostaje pieniądze</h2><div id="books"></div></div>
+  </section>
+  <section aria-labelledby="hh">
+    <h2 id="hh">Jak to działa</h2>
+    <div class="how">
+      <p><b>Wybór.</b> Raz na dobę bot bierze 30 monet z największym obrotem i zostawia 15 z najmocniejszym sygnałem. Silne gra na wzrost, słabe na spadek.</p>
+      <p><b>Koszty.</b> Od wyniku odlicza prowizję, poślizg i opłaty funding, tak jak na prawdziwej giełdzie.</p>
+      <p><b>Dowód.</b> Nowa strategia musi zdać test na historii i zarobić na sucho, zanim dostanie choć dolara.</p>
+    </div>
+    <p id="test" class="lead"></p>
+  </section>
+</main>
+<footer><p>To demonstracja na wirtualnych pieniądzach, a nie porada inwestycyjna ani oferta. Wyniki z przeszłości nie obiecują przyszłych. Strona tylko pokazuje dane i nie steruje botem.</p><p><a href="/login">Kaelia workspace</a></p></footer>
+</body>
+</html>

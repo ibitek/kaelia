@@ -17,7 +17,7 @@
     },
     {
       "source": "/((?!api/).*)",
-      "destination": "/index.html"
+      "destination": "/workspace.html"
     }
   ],
   "headers": [
@@ -95,6 +95,17 @@
         }
       ],
       "destination": "https://usekaelia.xyz/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "conversation"
+        }
+      ],
+      "destination": "/app",
       "permanent": false
     }
   ]
