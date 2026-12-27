@@ -1,9 +1,9 @@
 # Kaelia
 
-**usekaelia.xyz pokazuje teraz Kaelia Investments**: podgląd na żywo bota, który gra wirtualnymi pieniędzmi na prawdziwych cenach z Binance. Strona tylko pokazuje dane i nie steruje botem.
+**usekaelia.xyz pokazuje teraz Kaelia Investments**: na żywo ten sam ekran, który widzi właściciel bota. Bot gra wirtualnymi pieniędzmi na prawdziwych cenach z Binance. Strona tylko pokazuje dane i nie steruje botem.
 
-- `web/invest/`: strona główna. Zwykły HTML, CSS i JS, bez kompilacji.
-- `api/stan.mjs`: `GET` oddaje ostatni stan konta. `POST` przyjmuje go tylko z podpisem bota; w kodzie jest wyłącznie klucz publiczny.
+- `web/invest/`: strona główna, kopia ekranu bota. Robi ją skrypt w projekcie bota, więc nie poprawiaj jej ręcznie. `zdalny.js` podaje ekranowi dane i blokuje zmiany.
+- `api/live.mjs`: `GET` oddaje paczki ekranu. `POST` przyjmuje je tylko z podpisem bota; w kodzie jest wyłącznie klucz publiczny.
 - `web/scripts/invest.mjs`: po zbudowaniu wstawia podgląd jako stronę główną, a dawną aplikację zapisuje jako `workspace.html`.
 
 Dawna Kaelia (AI workspace) jest wstrzymana, ale działa dalej pod `/app`, `/login`, `/api` i `/embed`, bo korzystają z niej inne strony. Opis poniżej dotyczy jej.

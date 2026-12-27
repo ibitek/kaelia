@@ -1,54 +1,131 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0c0e12">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kaelia Investments</title>
-<meta name="description" content="Podgląd na żywo bota, który handluje wirtualnymi pieniędzmi na prawdziwych cenach z Binance.">
-<link rel="icon" type="image/svg+xml" href="/inwestycje/ikona.svg">
-<link rel="preload" href="/inwestycje/fonts/saira-semi-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/inwestycje/style.css">
-<script type="module" src="/inwestycje/app.js"></script>
+<link rel="icon" href="/inwestycje/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0c0e12"><meta name="description" content="Na żywo: bot handluje wirtualnymi pieniędzmi na prawdziwych cenach z Binance. Tylko do oglądania.">
+<link rel="stylesheet" href="/inwestycje/fonts.css"><link rel="stylesheet" href="/inwestycje/style.css"><link rel="stylesheet" href="/inwestycje/podglad.css">
 </head>
 <body>
-<header>
-  <a class="logo" href="/"><img src="/inwestycje/ikona.svg" alt="" width="30" height="30"><span><b>KAELIA</b> INVESTMENTS</span></a>
-  <p id="live" role="status">Łączenie</p>
+<header class="top">
+  <a class="brand" href="#roj"><img src="/inwestycje/icon.svg" alt="" width="32" height="32"><span>KAELIA<small>INVESTMENTS</small></span></a>
+  <nav id="nav" aria-label="Widoki">
+    <a href="#roj">Pulpit</a><a href="#autopilot">Autopilot</a><a href="#kompas">Portfele</a><a href="#rynek">Rynki</a><a href="#narada">Zespół</a><a href="#koszty">Rachunek</a>
+  </nav>
+  <div class="status"><span id="net" class="net">Łączenie</span><span class="inplay" id="inplay" title="Wartość wszystkich otwartych pozycji"></span><span class="demo" title="Prawdziwe ceny, wirtualne pieniądze">Podgląd, wirtualne pieniądze</span></div>
+  <div class="acts"><button id="pause">Pauza</button><button id="flat" class="danger">Zamknij wszystko</button><button id="ctl" aria-expanded="false">Sterowanie</button><button id="chatbtn" aria-expanded="false">Czat</button></div>
 </header>
+<div id="zdalny" role="status" hidden></div>
+<nav id="sub" class="sub" aria-label="Widoki w tym dziale" hidden></nav>
+<div id="halt" class="halt" hidden></div>
 <main>
-  <section class="hero" aria-label="Stan konta">
-    <div>
-      <p class="demo">Wirtualne pieniądze, prawdziwe ceny</p>
-      <h1 id="eq">…</h1>
-      <p id="sub"></p>
-      <dl id="stats"></dl>
+  <section id="v-roj" class="view roj">
+    <div class="col left">
+      <div class="panel money">
+        <h2>Fundusz</h2>
+        <p class="big num" id="eq">10 000,00 $</p>
+        <dl class="duo" id="eqsub"></dl>
+        <div id="goal" class="goal"></div>
+        <div class="play" id="play"></div>
+        <div class="legend"><span><i class="k honey"></i>Kaelia</span><span><i class="k dash"></i>Gdybyś kupił BTC</span></div>
+        <div id="eqchart" class="eqchart"></div>
+      </div>
+      <div class="panel"><h2>Rachunek kosztów</h2><dl class="rows" id="costs"></dl></div>
     </div>
-    <figure>
-      <figcaption id="legend"></figcaption>
-      <div id="chart"></div>
-    </figure>
-  </section>
-  <p id="note" hidden></p>
-  <section aria-labelledby="hp">
-    <h2 id="hp">W co teraz gra</h2>
-    <p class="lead">Bot nie kupuje monet. Gra kontraktami na to, czy cena wzrośnie, czy spadnie.</p>
-    <div class="two" id="pos"></div>
-  </section>
-  <section class="two">
-    <div><h2>Ostatnio zamknięte</h2><div id="trades"></div></div>
-    <div><h2>Kto dostaje pieniądze</h2><div id="books"></div></div>
-  </section>
-  <section aria-labelledby="hh">
-    <h2 id="hh">Jak to działa</h2>
-    <div class="how">
-      <p><b>Wybór.</b> Raz na dobę bot bierze 30 monet z największym obrotem i zostawia 15 z najmocniejszym sygnałem. Silne gra na wzrost, słabe na spadek.</p>
-      <p><b>Koszty.</b> Od wyniku odlicza prowizję, poślizg i opłaty funding, tak jak na prawdziwej giełdzie.</p>
-      <p><b>Dowód.</b> Główna strategia zdała test na 5 latach historii. Kolejne muszą go zdać i jeszcze zarobić na sucho, zanim dostaną choć dolara.</p>
+    <div class="stage">
+      <canvas id="swarm-bg"></canvas><canvas id="swarm" role="img" aria-label="Mapa rynków: roboty krążące wokół rynków"></canvas>
+      <div id="tip" class="tip" hidden></div>
+      <details class="key"><summary>Jak to czytać</summary>
+        <ul>
+          <li><b>Robot</b> to jedna strategia. Jasny gra kapitałem funduszu, ciemny ćwiczy na sucho. Kolor nauszników: pomarańcz hodowla, fiolet zespół AI, błękit Łowca, róż scalping, złoto Kompas, a biel Twoje pozycje.</li>
+          <li><b>Oczy</b>: turkusowe to long, czerwone to short, białe czekają na sygnał. Uśmiechnięte zarabiają, kreski tracą.</li>
+          <li><b>Fala od rynku</b> to prawdziwa duża transakcja: turkusowa kupna, czerwona sprzedaży. Błysk to czyjaś likwidacja.</li>
+          <li><b>Łuk przy rynku</b> pokazuje, kto przeważa w ostatniej minucie.</li>
+          <li><b>Pierścień wokół Królowej</b> to kapitał: połowa oznacza start, pełny okrąg +20%.</li>
+          <li><b>To podgląd</b> konta demo na wirtualnych pieniądzach, a nie porada inwestycyjna. Stąd nie da się niczym sterować. Dawna aplikacja: <a href="/login">Kaelia workspace</a>.</li>
+        </ul></details>
     </div>
-    <p id="test" class="lead"></p>
+    <div class="col right">
+      <div class="panel"><h2>Pozycje funduszu <span class="cnt" id="poscnt"></span></h2><div id="poslist" class="poslist"></div></div>
+      <div class="panel grow"><h2>Na bieżąco</h2><ol id="feed" class="feed"></ol></div>
+    </div>
+  </section>
+  <section id="v-laboratorium" class="view kompas" hidden>
+    <div class="col"><div class="panel" id="labtop"></div><div class="panel" id="labbest"></div></div>
+    <div class="col"><div class="panel" id="labkept"></div><div class="panel"><h2>Ostatnie próby</h2><ol id="lablist" class="feed"></ol></div></div>
+  </section>
+  <section id="v-ewolucja" class="view evo" hidden>
+    <div class="panel combwrap">
+      <div class="head"><div><h2>Siatka strategii</h2><p class="note">Każda komórka hoduje własne strategie. Kolor to wynik na danych, których ewolucja nie używa do nauki. Procent to pewność, że to nie fart.</p></div>
+        <div class="legend"><span><i class="k down"></i>traci</span><span><i class="k mid"></i>zero</span><span><i class="k up"></i>zarabia</span><span><i class="k ring"></i>zdany egzamin</span></div></div>
+      <svg id="comb" class="comb" viewBox="0 0 972 562" role="group" aria-label="Komórki strategii"></svg>
+    </div>
+    <div class="col">
+      <div class="panel"><h2>Hodowla</h2><dl class="trio" id="evostats"></dl></div>
+      <div class="panel"><h2>Kuźnia pomysłów</h2><div id="forge"></div></div>
+      <div class="panel"><h2>Gra na różnicę</h2><div id="spread"></div></div>
+      <div class="panel"><h2>Uczy się czy wkuwa na pamięć?</h2><p class="note">Mediana Sharpe najlepszych strategii. Gdy nauka rośnie, a sprawdzian stoi, bot dopasowuje się do przeszłości.</p>
+        <div class="legend"><span><i class="k honey"></i>Nauka</span><span><i class="k up"></i>Sprawdzian</span></div><div id="evochart" class="plot"></div></div>
+      <div class="panel"><h2>Ostatnie próby</h2><p class="note">Punkt to jedna nowa strategia, która weszła do siatki. Dobre leżą w prawym górnym rogu.</p><div id="evoscatter" class="plot"></div></div>
+    </div>
+  </section>
+  <section id="v-rynek" class="view market" hidden>
+    <div class="panel chartbox"><div class="bar"><div class="seg" id="syms" role="group" aria-label="Rynek"></div><div class="seg" id="tfs" role="group" aria-label="Interwał"></div></div><div id="candles" class="candles"></div></div>
+    <div class="col"><div class="panel"><h2>Księga zleceń</h2><div id="book" class="book"></div></div><div class="panel grow"><h2>Kto tu gra</h2><div id="mpos" class="poslist"></div></div></div>
+  </section>
+  <section id="v-agenci" class="view" hidden>
+    <div class="panel"><div class="head"><h2>Agenci</h2><div class="seg" id="afilter" role="group" aria-label="Status"></div></div><div class="scroll"><table id="atable" class="table"></table></div></div>
+  </section>
+  <section id="v-dziennik" class="view diary" hidden>
+    <div class="panel"><h2>Transakcje funduszu</h2><div class="scroll"><table id="ttable" class="table"></table></div></div>
+    <div class="panel"><div class="head"><h2>Decyzje</h2><div class="seg" id="jfilter" role="group" aria-label="Rodzaj"></div></div><ol id="journal" class="feed long"></ol></div>
+  </section>
+  <section id="v-narada" class="view crewview" hidden>
+    <div class="panel room"><div class="head"><div><h2 id="ntitle">Narada</h2><p class="note" id="nsub"></p></div></div><ol id="talks" class="talks" aria-live="polite"></ol>
+      <p class="tylko">Podgląd: odzywać się na naradzie może tylko właściciel.</p><form id="sayform" class="say"><input id="sayin" maxlength="1500" aria-label="Twoja wypowiedź na naradzie"><button id="saybtn">Zwołaj</button></form></div>
+    <div class="col" id="nside"></div>
+  </section>
+  <section id="v-radar" class="view radarview" hidden>
+    <div class="col">
+      <div class="panel"><h2>Radar grubych ryb</h2><p class="note" id="rsub"></p><div class="scroll"><table id="rtable" class="table"></table></div></div>
+      <div class="panel"><h2>Ile warte są te tropy</h2><p class="note">Średni ruch ceny w stronę tropu, przed kosztami. Łowca dostaje pieniądze dopiero na trop, który udowodnił zysk po kosztach na co najmniej 40 osobnych zdarzeniach.</p><div class="scroll"><table id="rtypes" class="table"></table></div></div>
+    </div>
+    <div class="panel"><h2>Świeże tropy</h2><ol id="rsignals" class="feed long"></ol></div>
+  </section>
+  <section id="v-wiadomosci" class="view diary" hidden>
+    <div class="panel"><div class="head"><div><h2>Wiadomości</h2><p class="note" id="newssub"></p></div><div class="seg" id="newsf" role="group" aria-label="Filtr"></div></div><ol id="newslist" class="news"></ol></div>
+    <div class="col" id="newsside"></div>
+  </section>
+  <section id="v-scalping" class="view diary" hidden>
+    <div class="col"><div class="panel"><div id="shead"></div><div id="scurve" class="scurve"></div></div>
+      <div class="panel"><h2>Otwarte teraz</h2><p class="note">Lewy koniec paska to stop, prawy to cel, kreska to wejście, a kropka to cena.</p><div id="slanes" class="lanes"></div></div>
+      <div class="panel"><h2>Pomysły</h2><p class="note">Historia i Na żywo pokazują średni wynik jednej transakcji za 1000 $, po kosztach. Pieniądze dostaje pomysł, który w co najmniej 60 transakcjach na sucho pokaże wyraźny zysk.</p><div class="scroll"><table id="sideas" class="table"></table></div></div></div>
+    <div class="col"><div class="panel"><h2>Ustawienia</h2><div id="sset"></div></div>
+      <div class="panel"><h2>Taśma</h2><ol id="stape" class="feed stape"></ol></div>
+      <div class="panel"><h2>Najżywsze rynki</h2><p class="note">Ile razy typowy cel jest większy od prowizji za wejście i wyjście. Im więcej, tym łatwiej zarobić.</p><div id="smarkets"></div></div></div>
+  </section>
+  <section id="v-autopilot" class="view pilot" hidden>
+    <div class="panel loopwrap"><h2>Jedna pętla, bez przerwy</h2><p class="note">Program sam zbiera dane, wymyśla strategie, egzaminuje je, gra i z wyniku wyciąga wnioski. Stawki może tylko zmniejszać, a progi egzaminu zostają takie same.</p><ol id="ploop" class="loop"></ol></div>
+    <div class="col"><div class="panel" id="pwhy"></div><div class="panel"><h2>Kto dostaje pieniądze</h2><div class="scroll"><table id="prows" class="table"></table></div></div><div class="panel"><h2>Dzień po dniu</h2><div class="scroll"><table id="pdays" class="table"></table></div></div></div>
+    <div class="col"><div class="panel" id="ptoday"></div><div class="panel"><h2>Kontrola maszyny</h2><ul id="pchecks" class="checks"></ul></div><div class="panel"><h2>Kolejka do pieniędzy</h2><div id="pqueue"></div></div><div class="panel"><h2>Czego się nauczył</h2><ol id="plearn" class="feed"></ol></div></div>
+  </section>
+  <section id="v-kompas" class="view kompas" hidden>
+    <div class="col"><div class="panel" id="kbook1"></div><div class="panel" id="kbook9"></div><div class="panel" id="kbook8"></div><div class="panel" id="kbook7"></div><div class="panel" id="kbook6"></div><div class="panel" id="kbook3"></div><div class="panel" id="kbook4"></div><div class="panel" id="kbook5"></div><div class="panel" id="kbook2"></div></div>
+    <div class="col"><div class="panel" id="ktest"></div><div class="panel" id="khow"></div></div>
+  </section>
+  <section id="v-koszty" class="view diary" hidden>
+    <div class="col"><div class="panel"><h2>Co zostaje po kosztach</h2><dl class="ksum" id="ksum"></dl><p class="note" id="knote"></p></div>
+      <div class="panel"><h2>Kto ile zapłacił</h2><div class="scroll"><table id="ktable" class="table"></table></div></div></div>
+    <div class="col"><div class="panel"><h2>Prowizja brokera</h2><p class="note">Liczy się w każdej transakcji i w każdym teście strategii. Po zmianie wszystkie strategie zdają od nowa.</p><div id="kpromo"></div><div id="kplans"></div></div>
+      <div class="panel"><h2>Ile musi się ruszyć cena, żeby wyjść na zero</h2><div class="scroll"><table id="kmarkets" class="table"></table></div></div></div>
   </section>
 </main>
-<footer><p>To demonstracja na wirtualnych pieniądzach, a nie porada inwestycyjna ani oferta. Wyniki z przeszłości nie obiecują przyszłych. Strona tylko pokazuje dane i nie steruje botem.</p><p><a href="/login">Kaelia workspace</a></p></footer>
-</body>
-</html>
+<aside id="chat" class="chat" hidden aria-label="Czat z Kaelią"><div class="chathead"><h2>Czat z Kaelią</h2><button data-chatx>Zamknij</button></div><ol id="chatlog" aria-live="polite"></ol><div id="chips" class="chips"></div><p id="chathint" class="note"></p>
+  <p class="tylko">Podgląd: pisać może tylko właściciel.</p><form id="chatform"><textarea id="chatin" rows="2" maxlength="4000" placeholder="Zapytaj, podsuń albo każ" aria-label="Wiadomość do Kaelii"></textarea><button>Wyślij</button></form></aside>
+<aside id="drawer" class="drawer" hidden aria-label="Szczegóły"></aside>
+<div id="boot" class="boot"><div class="bootbox"><img src="/inwestycje/icon.svg" alt="" width="84" height="84"><h1>Kaelia Investments</h1><p id="boottext">Łączenie z silnikiem</p><div class="bar2"><i id="bootbar"></i></div><ol id="bootlog"></ol></div></div>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="/inwestycje/zdalny.js"></script>
+<script type="module" src="/inwestycje/app.js"></script>
+</body></html>
