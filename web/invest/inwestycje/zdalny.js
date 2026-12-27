@@ -1,5 +1,6 @@
 // Nakładka dla usekaelia.xyz. Ekran bota działa tu bez zmian, tylko zamiast połączenia z komputerem dostaje podpisane paczki z /api/live.
 // Każde polecenie kończy się odmową w przeglądarce, a po stronie serwera nie ma czego wywołać.
+import { DAY } from './i18n.js';
 const API = '/api/live', BEAT = 2000, OWNER = 'To podgląd. Sterować i pisać może tylko właściciel.';
 const nativeFetch = window.fetch.bind(window), wait = ms => new Promise(r => setTimeout(r, ms)), reply = (o, code = 200) => new Response(JSON.stringify(o), { status: code, headers: { 'content-type': 'application/json' } });
 const D = { full: null, mid: null, more: null, fast: null, p: {} }, $ = s => document.querySelector(s); let focus = 'BTCUSDT', src = null, born = Date.now(), seenN = 0, hello = 0, timers = [];
@@ -43,7 +44,7 @@ async function beat() {
   const need = []; if (!D.full || f.full > D.full.t) need.push(pack('full', f.full).then(x => { D.full = x; })); if (!D.mid || f.mid > D.mid.t) need.push(pack('mid', f.mid).then(x => { D.mid = x; }));
   if (D.full && D.mid) await Promise.allSettled(need); else await Promise.all(need); D.fast = f; if (f.ticks[0]) D.p = { ...D.p, ...f.ticks[0].p };
   if (gap || !hello) { hello = D.full.t; seenN = 0; emit('hello', D.full.hello); }
-  state(); changed('scalps', f.scalps); changed('news', D.full.news); for (const k of ['evo', 'radar', 'kuznia', 'lab', 'kompas', 'pilot', 'ai', 'chatLog', 'circle']) changed(k, D.mid[k]);
+  changed('slowa', D.full.slowa); state(); changed('scalps', f.scalps); changed('news', D.full.news); for (const k of ['evo', 'radar', 'kuznia', 'lab', 'kompas', 'pilot', 'ai', 'chatLog', 'circle']) changed(k, D.mid[k]);
   for (const x of f.once) if (x.n > seenN && x.t > hello) emit(x.e, x.d); seenN = Math.max(seenN, ...f.once.map(x => x.n), 0); play(f.ticks);
   if (!D.more || f.more > D.more.t) pack('more', f.more).then(x => { D.more = x; }).catch(() => {});
 }
@@ -55,7 +56,7 @@ async function loop() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) born = Date.now(); });
 function fresh() {
   const b = $('#zdalny'), age = D.fast ? Date.now() - D.fast.t : Infinity, live = age < 25_000; document.body.classList.toggle('stoi', !live && D.fast != null);
-  if (live) { b.hidden = true; return; } if (Date.now() - born < 4000) return; b.hidden = false; const at = D.fast && new Date(D.fast.t).toLocaleString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  if (live) { b.hidden = true; return; } if (Date.now() - born < 4000) return; b.hidden = false; const at = D.fast && new Date(D.fast.t).toLocaleString(DAY, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   b.textContent = !D.fast ? 'Nie mogę pobrać danych. Próbuję dalej.' : age < 200_000 ? `Budzę obraz na żywo, potrwa do pół minuty. Na razie stan z ${at}.` : `Komputer z botem jest wyłączony albo nie ma internetu. Ostatni stan z ${at}.`; if (age >= 200_000) src.onerror?.();
 }
 

@@ -5,7 +5,7 @@ import { face } from './robots.js';
 import { mount as mountScalp } from './scalp.js';
 import { mount as mountKompas } from './kompas.js';
 import { mount as mountPilot } from './pilot.js';
-import { LOC, DAY, tr, trDom, start as startLang } from './i18n.js';
+import { LOC, DAY, tr, trDom, setWords, start as startLang } from './i18n.js';
 
 const $ = s => document.querySelector(s), S = { log: [], trades: [], view: 'roj' };
 startLang();
@@ -245,6 +245,7 @@ addEventListener('hashchange', route);
 
 const es = new EventSource('/api/stream'), on = (n, f) => es.addEventListener(n, e => f(JSON.parse(e.data)));
 on('hello', h => { S.meta = h.meta; S.log = h.log; S.trades = h.trades; swarm.markets(h.meta.markets); route(); });
+on('slowa', setWords);
 on('state', s => { S.down = false; const first = !S.st?.ready && s.ready; S.st = s; drawState(); if (first) route(); });
 on('tick', d => { S.p = d.p; swarm.tick(d); scalp.lanes(); if (S.view === 'rynek') { drawSyms(d.p); if (d.p[cSel.sym]) liveBar(d.p[cSel.sym][0]); drawBook(d.b); } });
 for (const k in ai.events) on(k, ai.events[k]);

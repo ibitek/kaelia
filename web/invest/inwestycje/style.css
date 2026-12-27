@@ -1,5 +1,6 @@
 :root{color-scheme:dark;--bg:#0c0e12;--panel:#14171d;--raise:#1e232b;--line:#2b313b;--ink:#eef1f6;--dim:#9ea7b5;--honey:#f5924a;--honey2:#d9772e;--up:#2bb39a;--down:#e0496a;--upt:#5fdcc4;--downt:#ff8aa0;--mid:#3a414d;--ai:#a78bfa;--hunt:#5aa9f0;--ui:Saira,'Segoe UI',sans-serif;--mono:Spline,Consolas,monospace}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--mid) transparent}[hidden]{display:none!important}
+html:not([data-ready]) body{visibility:hidden}
 html,body{height:100%;margin:0}body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui);display:flex;flex-direction:column}
 h1,h2,p,dl,dd,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
 h2{font-size:15px;font-weight:600;line-height:1.3}
