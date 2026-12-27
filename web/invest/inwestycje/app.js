@@ -81,7 +81,7 @@ function beep(f, len = 0.12, v = 0.05) { if (!sound()) return; ac ||= new AudioC
 // ---------- rysowanie ----------
 const row = (k, v, c = '') => `<div><dt>${k}</dt><dd class="${c}">${v}</dd></div>`;
 const posRow = (p, act = true) => `<div class="p"><button class="lnk t" ${p.desk ? `data-pos="${p.key}"` : `data-agent="${p.id}"`} style="justify-self:start">${side(p.dir)} ${coin(p.sym)}</button><span class="num ${cls(p.fund ? p.pnl : p.sPnl)}">${p.fund ? susd(p.pnl) : pct(p.sPnl, 2)}</span><span class="s">${esc(p.name)}, ${p.fund ? `<span>${usd(p.fund, 0)}</span> (${num(100 * p.fund / S.st.fund.eq, 0)}% kapitału)` : p.want ? `czeka z ${usd(p.want.n, 0)} na cenę ${px(p.want.px)}` : 'na sucho'}, ${age(S.st.t - p.t0)}${p.fund ? `<br>${p.allIn ? '<span class="allin">ALL-IN</span>, ' : ''}stop ${pct(p.dir * (p.stop / p.now - 1), 1)}${p.safe && p.risk < 1 ? ', już bez ryzyka' : `, <span>w razie stopu ${usd(-p.risk, 0)}</span>`}` : ''}</span>${act && p.fund ? `<button data-close="${p.key}">Zamknij</button>` : '<span></span>'}</div>`;
-const DESK = { AI: 1, LOWCA: 1, SZEF: 1, ROZNICA: 1, SKALP: 1, KOMPAS: 1, GIELDA: 1, DOPLATY: 1, ZMIANA: 1, POPYT: 1, RATY: 1, WIATR: 1, RAZEM: 1, LAB: 1 };
+const DESK = { AI: 1, LOWCA: 1, SZEF: 1, ROZNICA: 1, SKALP: 1, KOMPAS: 1, GIELDA: 1, DOPLATY: 1, ZMIANA: 1, POPYT: 1, RATY: 1, WIATR: 1, SKOK: 1, PANIKA: 1, RAZEM: 1, LAB: 1 };
 const jcls = e => e.kind + (e.kind === 'wyjscie' ? e.net > 0 ? ' good' : ' bad' : ''), li = e => `<li class="${jcls(e)}"><time>${hhmm(e.t)}</time>${e.id && !DESK[e.id] ? `<button class="lnk" style="text-align:left" data-agent="${e.id}">${esc(e.text)}</button>` : esc(e.text)}</li>`;
 
 function drawState() {
