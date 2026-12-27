@@ -5,14 +5,16 @@ import { face } from './robots.js';
 import { mount as mountScalp } from './scalp.js';
 import { mount as mountKompas } from './kompas.js';
 import { mount as mountPilot } from './pilot.js';
+import { LOC, DAY, tr, trDom, start as startLang } from './i18n.js';
 
 const $ = s => document.querySelector(s), S = { log: [], trades: [], view: 'roj' };
-const nf = d => new Intl.NumberFormat('pl-PL', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' }), N = [0, 1, 2, 3, 4, 5, 6].map(nf);
+startLang();
+const nf = d => new Intl.NumberFormat(LOC, { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' }), N = [0, 1, 2, 3, 4, 5, 6].map(nf);
 const num = (x, d = 2) => (x < 0 ? '−' : '') + N[d].format(Math.abs(x)), sgn = (x, d = 2) => (x > 0 ? '+' : '') + num(x, d);
 const usd = (x, d = 2) => num(x, d) + ' $', susd = (x, d = 2) => sgn(x, d) + ' $', pct = (x, d = 1) => sgn(x * 100, d) + '%';
 const px = x => num(x, x >= 10000 ? 1 : x >= 100 ? 2 : x >= 1 ? 4 : x >= 0.1 ? 5 : 6), big = v => v >= 1e9 ? num(v / 1e9, 1) + ' mld' : v >= 1e6 ? num(v / 1e6, 0) + ' mln' : v >= 1e4 ? num(v / 1e3, 0) + ' tys.' : num(v, 0);
 const cls = x => x > 0 ? 'pos' : x < 0 ? 'neg' : '', esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const hhmm = t => new Date(t).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), dt = t => new Date(t).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), dd = t => new Date(t).toLocaleDateString('pl-PL', { month: 'short', year: 'numeric' });
+const hhmm = t => new Date(t).toLocaleTimeString(DAY, { hour: '2-digit', minute: '2-digit', second: '2-digit' }), dt = t => new Date(t).toLocaleString(DAY, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), dd = t => new Date(t).toLocaleDateString(DAY, { month: 'short', year: 'numeric' });
 const coin = s => /USDC$/.test(s) ? coin(s.replace(/USDC$/, 'USDT')) : S.meta.markets.find(m => m.sym === s)?.name || S.meta.names?.[s] || s.replace(/^10+(?=[A-Z])/, '').replace(/USDT$/, ''), fam = k => S.meta.fams.find(f => f.k === k)?.label || k, side = d => d > 0 ? '▲ Long' : '▼ Short';
 const age = ms => ms < 36e5 ? Math.max(1, Math.round(ms / 6e4)) + ' min' : ms < 864e5 ? num(ms / 36e5, 1) + ' godz.' : num(ms / 864e5, 1) + ' dni';
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -31,13 +33,13 @@ function morph(a, b) {
   while (a.childNodes.length > b.childNodes.length) a.lastChild.remove();
 }
 const last = new WeakMap();
-function put(el, html) { if (typeof el === 'string') el = $(el); if (last.get(el) === html) return; last.set(el, html); const t = document.createElement(el.nodeName === 'TABLE' ? 'table' : 'div'); if (el instanceof SVGElement) { el.innerHTML = html; return; } t.innerHTML = html; morph(el, t); }
+function put(el, html) { if (typeof el === 'string') el = $(el); if (last.get(el) === html) return; last.set(el, html); const t = document.createElement(el.nodeName === 'TABLE' ? 'table' : 'div'); if (el instanceof SVGElement) { el.innerHTML = html; return; } t.innerHTML = html; trDom(t); morph(el, t); }
 
 let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
 async function cmd(o, ok) { try { const r = await fetch('/api/cmd', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }), j = await r.json(); if (!r.ok) throw new Error(j.error); if (ok) toast(ok); return true; } catch (e) { toast('Nie udało się: ' + e.message); return false; } }
 
 // ---------- wykresy ----------
-const base = () => ({ autoSize: true, layout: { background: { color: 'transparent' }, textColor: css('--dim'), fontFamily: 'Spline, Consolas, monospace', fontSize: 11 }, grid: { vertLines: { visible: false }, horzLines: { color: '#222831' } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: true }, crosshair: { mode: 0 }, localization: { locale: 'pl-PL' } });
+const base = () => ({ autoSize: true, layout: { background: { color: 'transparent' }, textColor: css('--dim'), fontFamily: 'Spline, Consolas, monospace', fontSize: 11 }, grid: { vertLines: { visible: false }, horzLines: { color: '#222831' } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: true }, crosshair: { mode: 0 }, localization: { locale: LOC } });
 const local = t => t - new Date(t * 1000).getTimezoneOffset() * 60;
 let eqC, eqL, eqB, cC, cS, cV, cM, cLines = [], cSel = { sym: 'BTCUSDT', tf: '1m' }, cBar;
 async function equity() {
@@ -88,7 +90,7 @@ function drawState() {
   const s = S.st, F = s.fund; if (!s.ready) return boot(s.boot); $('#boot').classList.add('off');
   $('#net').textContent = S.down ? 'Silnik nie odpowiada' : s.net.up ? `Binance na żywo, ${Math.max(0, s.net.lag)} ms` : 'Brak połączenia z giełdą'; $('#net').classList.toggle('up', s.net.up && !S.down);
   const off = s.settings.paused || s.halt; $('#pause').textContent = off ? 'Wznów' : 'Pauza'; $('#pause').classList.toggle('on', !!off); $('#halt').hidden = !s.halt; if (s.halt) $('#halt').textContent = s.halt.text;
-  document.title = `${usd(F.eq, 0)} · Kaelia`;
+  document.title = tr(usd(F.eq, 0)) + ' · Kaelia';
   const day = F.eq / F.dayEq - 1, tot = F.eq / F.start - 1, btc = s.bench ? s.bench / F.start - 1 : 0;
   $('#inplay').textContent = `W grze ${usd(F.gross, 0)}`;
   if (S.view === 'roj') {
@@ -214,7 +216,7 @@ const komp = mountKompas({ $, S, put, row, num, usd, susd, pct, cls, esc, hhmm, 
 const pil = mountPilot({ $, S, put, row, num, usd, susd, cls, esc, hhmm, dd, cmd });
 const scalp = mountScalp({ $, S, put, row, num, usd, susd, pct, px, cls, esc, hhmm, coin, cmd, beep: f => beep(f) });
 const swarm = new Swarm($('#swarm-bg'), $('#swarm'), {
-  fmt: { px, pct, usd0: x => usd(x, 0) },
+  fmt: { px, pct, usd0: x => tr(usd(x, 0)), name: tr },
   onHover(h, m) {
     const t = $('#tip'); if (!h) { t.hidden = true; return; } t.hidden = false;
     if (h.core) put(t, `<b>Kaelia, Królowa</b>Kapitał ${usd(swarm.eq)}<br><span class="dim">Kliknij, żeby wejść na naradę.</span>`); else if (h.bee?.port) { const L = h.bee.port, F = L.filter(p => p.fund); put(t, `<b>${h.bee.name}</b>${F.length ? `${F.length} pozycji, <span class="${cls(F.reduce((a, p) => a + p.pnl, 0))}">${susd(F.reduce((a, p) => a + p.pnl, 0))}</span>` : `${L.length} pozycji na sucho`}`); }

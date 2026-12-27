@@ -1,4 +1,5 @@
 // Ekran autopilota: pętla uczenia, kto dostaje pieniądze, dzisiejszy rachunek i wnioski
+import { DAY } from './i18n.js';
 export function mount({ $, S, put, row, num, usd, susd, cls, esc, hhmm, dd, cmd }) {
   const share = m => m === 1 ? '<span class="tag on">pełna stawka</span>' : m > 0 ? '<span class="tag half">pół stawki</span>' : '<span class="tag">na sucho</span>';
   function goal() {
@@ -14,7 +15,7 @@ export function mount({ $, S, put, row, num, usd, susd, cls, esc, hhmm, dd, cmd 
   }
   function machine(P) {
     put('#pchecks', P.checks.map(c => `<li class="${c.ok ? 'ok' : 'no'}"><b>${esc(c.what)}</b><span>${esc(c.text)}</span></li>`).join(''));
-    const day = t => new Date(t).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' });
+    const day = t => new Date(t).toLocaleDateString(DAY, { day: 'numeric', month: 'long' });
     put('#pqueue', (P.next ? `<p class="note">Najbliższe zmiany układu: raty o ${hhmm(P.next.raty).slice(0, 5)}, pozostałe portfele o ${hhmm(P.next.day).slice(0, 5)}.</p>` : '') + `<ul class="queue">${P.queue.map(q => `<li><div><b>${esc(q.name)}</b><span class="num">${q.n} z ${q.need} dni</span></div><div class="bar2"><i style="width:${(100 * q.n / q.need).toFixed(0)}%"></i></div><small>${esc(q.text[0].toUpperCase() + q.text.slice(1))}${q.n ? `, ${q.sum > 0 ? '+' : '−'}${num(Math.abs(q.sum) * 100, 2)}%` : ''}${q.at ? `. Decyzja najwcześniej ${day(q.at)}` : ''}</small></li>`).join('')}</ul>`);
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-win]'); if (b) { win = b.dataset.win; draw(); } });

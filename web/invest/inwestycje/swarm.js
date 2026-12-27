@@ -77,7 +77,7 @@ export class Swarm {
       disc(f, n.x, n.y, n.r); f.fillStyle = C.panel; f.fill(); f.strokeStyle = n.fixed ? C.line : C.honey; f.lineWidth = 1.5; f.stroke();
       const a0 = -Math.PI / 2, rr = n.r + 7; f.lineWidth = 3; f.lineCap = 'butt';
       f.strokeStyle = C.up; f.beginPath(); f.arc(n.x, n.y, rr, a0 + 0.06, a0 + TAU * share - 0.06); f.stroke(); f.strokeStyle = C.down; f.beginPath(); f.arc(n.x, n.y, rr, a0 + TAU * share + 0.06, a0 + TAU - 0.06); f.stroke();
-      f.fillStyle = C.ink; f.font = `700 ${many ? Math.min(14, Math.max(10, n.r * 1.7 / n.name.length + 2)) : 15}px Saira`; f.fillText(n.name, n.x, n.y + (many ? 0 : 5));
+      f.fillStyle = C.ink; f.font = `700 ${many ? Math.min(14, Math.max(10, n.r * 1.7 / n.name.length + 2)) : 15}px Saira`; f.fillText(this.fmt.name(n.name), n.x, n.y + (many ? 0 : 5));
       if (many) { f.font = '400 10.5px Spline'; f.fillStyle = n.ch >= 0 ? C.upt : C.downt; f.fillText(n.px ? this.fmt.pct(n.ch) : '', n.x, n.y + 13); continue; }
       f.font = '400 12.5px Spline'; f.fillText(n.px ? this.fmt.px(n.px) : '', n.x, n.y + n.r + 24); f.fillStyle = C.dim; f.font = '400 12px Spline'; f.fillText(n.px ? this.fmt.pct(n.ch) + ' / 24 h' : '', n.x, n.y + n.r + 39);
     }
