@@ -19,7 +19,7 @@ export function robot(c, x, y, s, { ear = ORANGE, eye = '#eaf6ff', mood = 0, loo
   }
   c.restore();
 }
-/** Awatar do rozmów i list; oczy mrugają w CSS */
+/** Awatar do rozmów i list */
 export function face(kind, size = 34) {
   const ear = EAR[kind] || ORANGE, q = kind === 'krolowa', id = 'g' + kind;
   return `<svg class="face" width="${size}" height="${size}" viewBox="-1.35 ${q ? -1.7 : -1.35} 2.7 2.7" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#eef1f6"/><stop offset="1" stop-color="#b9c1ce"/></linearGradient></defs>${q ? `<path d="M${CROWN.map(p => p.join(' ')).join('L')}Z" fill="${GOLD}"/>` : ''}<g fill="${ear}"><rect x="-1.2" y="-.36" width=".34" height=".76" rx=".16"/><rect x=".86" y="-.36" width=".34" height=".76" rx=".16"/></g><rect x="-.98" y="-.8" width="1.96" height="1.6" rx=".66" fill="url(#${id})"/><rect x="-.73" y="-.48" width="1.46" height="1" rx=".42" fill="#07090c"/><g class="eyes" fill="#eaf6ff"><rect x="-.405" y="-.15" width=".19" height=".34" rx=".095"/><rect x=".215" y="-.15" width=".19" height=".34" rx=".095"/></g></svg>`;
