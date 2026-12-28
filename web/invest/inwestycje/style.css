@@ -89,3 +89,4 @@ nav a.live::after{content:'';width:7px;height:7px;border-radius:50%;background:v
 #pplan:empty{display:none}
 #okxform{display:grid;gap:8px;margin-top:10px}#okxform input{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}.steps{margin:10px 0 0;padding-left:20px;color:var(--dim);font-size:13.5px;display:grid;gap:6px}.acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .why2{margin:8px 0 0}.why2 dt{font-weight:600;color:var(--ink,inherit);margin-top:12px}.why2 dd{margin:3px 0 0;color:var(--dim);font-family:inherit;font-size:inherit;text-align:left}
+#atable .lack{white-space:normal;min-width:230px;max-width:420px}#v-agenci .head+.note{margin-top:2px}
