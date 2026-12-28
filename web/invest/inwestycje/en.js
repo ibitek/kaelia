@@ -541,7 +541,7 @@ Ostatnia odmowa: {} => Last refusal: {}
 Zaloguj się na => Log in at
 i przejdź do trybu Demo Trading. => and switch to Demo Trading mode.
 Zweryfikuj konto i wypełnij kwestionariusz o kontraktach. Bez tego OKX nie daje kontraktów nawet na demo. => Verify the account and fill in the derivatives questionnaire. Without them OKX offers no contracts, even on demo.
-W trybie demo otwórz stronę kluczy API i utwórz klucz. Zaznacz odczyt i handel, wszystkie rynki i monety z listy, bez wypłat. => In demo mode open the API keys page and create a key. Tick read and trade, every market and coin on the list, no withdrawals.
+W trybie demo otwórz stronę kluczy API i utwórz klucz. @@ the API keys page and create a key. Tick read and trade, every market and coin on the list, no withdrawals.
 Wklej klucz, sekret i hasło poniżej. Zostają w pliku na tym komputerze i nie trafiają na stronę ani do AI. => Paste the key, secret and passphrase below. They stay in a file on this computer and never reach the website or the AI.
 Klucz API => API key
 Klucz API demo OKX => OKX demo API key
