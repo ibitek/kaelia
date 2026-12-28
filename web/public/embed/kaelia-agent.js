@@ -136,7 +136,7 @@
         el('button', { type: 'button', 'aria-label': T.newChat, title: T.newChat, text: '↺', onclick: function () { reset(); open() } }),
         el('button', { type: 'button', 'aria-label': T.close, title: T.close, text: '×', onclick: close })]),
       ui.log, ui.thumbs, form,
-      el('footer', {}, [el('a', { href: 'https://usekaelia.xyz', target: '_blank', rel: 'noopener', text: T.powered })])])
+      el('footer', {}, [el('a', { href: 'https://app.usekaelia.xyz', target: '_blank', rel: 'noopener', text: T.powered })])])
     root.appendChild(ui.launcher)
     root.appendChild(ui.panel)
     root.addEventListener('keydown', function (event) { if (event.key === 'Escape') close() })

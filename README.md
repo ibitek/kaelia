@@ -1,12 +1,13 @@
 # Kaelia
 
-**usekaelia.xyz pokazuje teraz Kaelia Investments**: na żywo ten sam ekran, który widzi właściciel bota. Bot gra wirtualnymi pieniędzmi na prawdziwych cenach z Binance. Strona tylko pokazuje dane i nie steruje botem.
+**usekaelia.xyz to teraz Kaelia Investments**: agent tradingowy, który gra wirtualnymi pieniędzmi na prawdziwych cenach z Binance. Strona główna opisuje go, wystawia mu ocenę i pokazuje plan do kwietnia 2027. Pod `/live` jest ten sam ekran, który widzi właściciel bota. Strona tylko pokazuje dane i nie steruje botem.
 
-- `web/invest/`: strona główna, kopia ekranu bota. Robi ją skrypt w projekcie bota, więc nie poprawiaj jej ręcznie. `zdalny.js` podaje ekranowi dane i blokuje zmiany.
+- `web/invest/`: strona główna (`index.html`, `strona/`) i ekran bota (`live.html`, `inwestycje/`). Robi je skrypt w projekcie bota, więc nie poprawiaj ich ręcznie. `zdalny.js` podaje ekranowi dane i blokuje zmiany.
+- `strona/dane.js`: liczby i zasady oceny. `strona/stan.json`: ostatni stan konta z chwili publikacji, pokazywany, zanim przyjdą świeże dane.
 - `api/live.mjs`: `GET` oddaje paczki ekranu. `POST` przyjmuje je tylko z podpisem bota; w kodzie jest wyłącznie klucz publiczny.
-- `web/scripts/invest.mjs`: po zbudowaniu wstawia podgląd jako stronę główną, a dawną aplikację zapisuje jako `workspace.html`.
+- `web/scripts/invest.mjs`: po zbudowaniu wstawia obie strony, a aplikację zapisuje jako `workspace.html`.
 
-Dawna Kaelia (AI workspace) jest wstrzymana, ale działa dalej pod `/app`, `/login`, `/api` i `/embed`, bo korzystają z niej inne strony. Opis poniżej dotyczy jej.
+Kaelia jako AI workspace to osobne narzędzie, bez związku z handlem. Strona główna do niej nie prowadzi. Działa dalej pod `/app`, `/login`, `/api` i `/embed`, bo korzystają z niej inne strony. Opis poniżej dotyczy jej.
 
 # SYNVIO Agents
 

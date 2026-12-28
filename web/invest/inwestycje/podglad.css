@@ -4,3 +4,4 @@
 .tylko{color:var(--dim);font-size:13.5px;padding-top:10px;border-top:1px solid var(--line);margin-top:12px}.chat .tylko{margin:0}
 #zdalny{background:#3a2814;color:#ffdcbc;padding:9px 18px;font-weight:500;flex:none}
 @media(max-width:620px){.status .demo{display:inline!important}}
+.about{display:flex;align-items:center;padding:0 6px;font-weight:500;color:var(--dim);text-decoration:none;white-space:nowrap}.about:hover{color:var(--ink)}

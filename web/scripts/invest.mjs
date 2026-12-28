@@ -1,4 +1,4 @@
-// Strona główna to podgląd Kaelia Investments (web/invest). Dawna aplikacja zostaje jako workspace.html:
+// Strona główna i ekran bota na żywo (/live) to Kaelia Investments (web/invest). Dawna aplikacja zostaje jako workspace.html:
 // vercel.json kieruje na nią /app, /login i resztę ścieżek, a API i /embed działają bez zmian.
 import fs from 'node:fs';
 import path from 'node:path';
