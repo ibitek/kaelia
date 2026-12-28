@@ -88,7 +88,7 @@ const jcls = e => e.kind + (e.kind === 'wyjscie' ? e.net > 0 ? ' good' : ' bad' 
 
 function drawState() {
   const s = S.st, F = s.fund; if (!s.ready) return boot(s.boot); $('#boot').classList.add('off');
-  $('#net').textContent = S.down ? 'Silnik nie odpowiada' : s.net.up ? `Binance na żywo, ${Math.max(0, s.net.lag)} ms` : 'Brak połączenia z giełdą'; $('#net').classList.toggle('up', s.net.up && !S.down);
+  $('#net').textContent = S.down ? 'Silnik nie odpowiada' : s.net.up ? `Binance na żywo, ${Math.max(0, s.net.lag)} ms` : s.net.spare?.fresh ? 'Ceny zapasowe z OKX' : 'Brak połączenia z giełdą'; $('#net').classList.toggle('up', (s.net.up || !!s.net.spare?.fresh) && !S.down);
   const off = s.settings.paused || s.halt; $('#pause').textContent = off ? 'Wznów' : 'Pauza'; $('#pause').classList.toggle('on', !!off); $('#halt').hidden = !s.halt; if (s.halt) $('#halt').textContent = s.halt.text;
   document.title = tr(usd(F.eq, 0)) + ' · Kaelia';
   const day = F.eq / F.dayEq - 1, tot = F.eq / F.start - 1, btc = s.bench ? s.bench / F.start - 1 : 0;
