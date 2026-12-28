@@ -7,7 +7,7 @@
 - `api/live.mjs`: `GET` oddaje paczki ekranu. `POST` przyjmuje je tylko z podpisem bota; w kodzie jest wyłącznie klucz publiczny.
 - `web/scripts/invest.mjs`: po zbudowaniu wstawia obie strony, a aplikację zapisuje jako `workspace.html`.
 
-Kaelia jako AI workspace to osobne narzędzie, bez związku z handlem. Strona główna ma o niej osobną część na dole. Działa dalej pod `/app`, `/login`, `/api` i `/embed`, bo korzystają z niej inne strony. Opis poniżej dotyczy jej.
+Kaelia jako AI workspace to osobne narzędzie, bez związku z handlem. Strona główna ma o niej osobną część na dole. Jej opis jest pod `/workspace`, a stopka i podstrony (`web/src/site`) obejmują obie części. Działa dalej pod `/app`, `/login`, `/api` i `/embed`, bo korzystają z niej inne strony. Opis poniżej dotyczy jej.
 
 # SYNVIO Agents
 

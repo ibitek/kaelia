@@ -18,7 +18,7 @@ export const DRAFT_NOTE = 'Draft for review. Kaelia is in private beta and payme
 // Services that receive data to run Kaelia, from the code and deployment configuration.
 export const SUBPROCESSORS = [
   { name: 'Vercel Inc.', purpose: 'Hosting, serverless functions, AI Gateway (routing requests to model providers), sandboxed code execution', data: 'Account identifiers, prompts, files and outputs while a request runs, technical logs', location: 'USA / EU regions' },
-  { name: 'Upstash Inc.', purpose: 'Database (Redis) for conversations, projects, tasks and usage records', data: 'Workspace content and usage records', location: 'Configured region' },
+  { name: 'Upstash Inc.', purpose: 'Database (Redis) for conversations, projects, tasks and usage records, and for the figures shown on the Kaelia Investments live screen', data: 'Workspace content and usage records. The live screen figures contain no visitor data', location: 'Configured region' },
   { name: 'Supabase Inc.', purpose: 'Sign-in and accounts', data: 'Email address, password hash, sign-in timestamps', location: 'Configured region' },
   { name: 'Model providers via Vercel AI Gateway or OpenRouter (e.g. OpenAI, Anthropic, Google, xAI)', purpose: 'Generating replies, code, images, motion and video with the model you choose', data: 'Prompts, attached files and images for that request', location: 'USA and other provider regions' },
   { name: 'GitHub Inc.', purpose: 'Importing and publishing repositories you connect', data: 'Repository contents and the access you grant', location: 'USA' },
@@ -29,17 +29,19 @@ export const COOKIES = [
   { name: '__Host-synvio', kind: 'Cookie, strictly necessary', purpose: 'Keeps you signed in. HttpOnly, Secure, SameSite=Strict; not readable by scripts.', lifetime: 'Up to 1 hour, renewed while you work' },
   { name: 'synvio-theme-v1', kind: 'Local storage, preference', purpose: 'Remembers light or dark mode on this device.', lifetime: 'Until you clear it' },
   { name: 'synvio-spend-cap-v3', kind: 'Local storage, preference', purpose: 'Remembers the spending cap you set in the composer.', lifetime: 'Until you clear it' },
+  { name: 'kaelia-lang', kind: 'Local storage, preference', purpose: 'Remembers English or Polish on the home page and the live screen.', lifetime: 'Until you clear it' },
+  { name: 'roj-chat, roj-sound', kind: 'Local storage, preference', purpose: 'Remember whether the chat panel is open and the sound is on, on the live screen.', lifetime: 'Until you clear it' },
 ]
 
 const section = (title, ...body) => ({ title, body })
 
 export const DOCUMENTS = {
   terms: {
-    title: 'Terms of Service', version: '0.1', updated: '1 December 2026',
+    title: 'Terms of Service', version: '0.2', updated: '28 December 2026',
     summary: 'The rules for using Kaelia: what we provide, what you may not do, who owns what you make, and how payments and refunds work.',
     sections: [
-      section('1. Who we are', `Kaelia is an AI workspace operated by ${COMPANY.legalName} ("we"), ${COMPANY.address}, ${COMPANY.registration}. Contact: ${COMPANY.support}.`),
-      section('2. The service', 'Kaelia lets you chat with AI models, build and preview applications, generate images, motion and video, browse the web with an assistant and work with your repositories. Features in beta may change or stop. Outputs are produced by third-party AI models and can be wrong; check them before you rely on them.'),
+      section('1. Who we are', `Kaelia is operated by ${COMPANY.legalName} ("we"), ${COMPANY.address}, ${COMPANY.registration}. It has two separate parts: the Kaelia workspace, an AI tool with accounts, and Kaelia Investments, a public demonstration of a trading agent. Contact: ${COMPANY.support}.`),
+      section('2. The workspace', 'The workspace lets you chat with AI models, build and preview applications, generate images, motion and video, browse the web with an assistant and work with your repositories. Features in beta may change or stop. Outputs are produced by third-party AI models and can be wrong; check them before you rely on them.'),
       section('3. Your account', 'You must be at least 18 years old, or the age of majority where you live. Keep your sign-in details private; you are responsible for activity in your account. During the private beta, access is by invitation.'),
       section('4. Acceptable use', 'Follow the Acceptable Use Policy. We may suspend features or accounts that break it, put others at risk or break the law, and will tell you why unless the law prevents us.'),
       section('5. Your content and outputs', 'You keep your rights in what you upload and in the outputs you create, as far as the law and the model provider terms allow. You give us the permission needed to store, process and display your content only to run the service for you. We do not use your content to train models.'),
@@ -49,14 +51,15 @@ export const DOCUMENTS = {
       section('9. Liability', 'Nothing in these terms limits liability that cannot be limited by law, including your rights as a consumer. Otherwise, our total liability is limited to the amount you paid us in the 12 months before the claim.'),
       section('10. Ending the agreement', 'You can delete your account at any time in Settings. We may end the agreement with 30 days notice, or immediately for serious breaches. Unused balance is refunded under the Refund Policy, unless the account was closed for fraud.'),
       section('11. Law and disputes', `These terms are governed by the law of ${COMPANY.country}. If you are a consumer, you also keep the protection of the mandatory law of your country of residence. Contact ${COMPANY.support} first; we reply within 2 business days.`),
+      section('12. Kaelia Investments', 'Kaelia Investments shows an automated agent trading a virtual account on real market prices. It is free to watch and needs no account. We do not accept deposits, manage money, execute orders for anyone or sell signals. Nothing shown there is investment advice, a recommendation or an offer, and it does not take your situation into account. Past, simulated and virtual results do not predict future results. The data can be delayed, incomplete or wrong. Sections 3 to 7 and 10 apply only to the workspace.'),
     ],
   },
   privacy: {
-    title: 'Privacy Policy', version: '0.1', updated: '1 December 2026',
+    title: 'Privacy Policy', version: '0.2', updated: '28 December 2026',
     summary: 'What personal data Kaelia collects, why, who receives it, how long we keep it and how to exercise your rights.',
     sections: [
       section('1. Controller', `${COMPANY.legalName}, ${COMPANY.address}. Privacy contact: ${COMPANY.privacy}.`),
-      section('2. What we collect', 'Account data: email address and, if you give one, a display name. Workspace content: conversations, projects, files, images, motion and video you create, and repositories you connect. Usage and billing records: what each request cost. Technical logs: request time, errors and a hashed network address, without prompt contents. Waitlist: your email and the consents you gave, with the document versions. We do not collect card numbers (Paddle does), dates of birth, phone numbers or tracking analytics.'),
+      section('2. What we collect', 'Account data: email address and, if you give one, a display name. Workspace content: conversations, projects, files, images, motion and video you create, and repositories you connect. Usage and billing records: what each request cost. Technical logs: request time, errors and a hashed network address, without prompt contents. Waitlist: your email and the consents you gave, with the document versions. We do not collect card numbers (Paddle does), dates of birth, phone numbers or tracking analytics. Kaelia Investments: watching needs no account; we keep your language choice in your browser and process the technical logs described above.'),
       section('3. Why and on what basis', 'To provide the service you asked for (contract). To keep billing and tax records (legal obligation). To secure the service and prevent abuse (legitimate interest). To send product updates only if you opted in (consent, which you can withdraw at any time).'),
       section('4. Who receives it', 'Only the subprocessors listed on the Subprocessors page, to run the service. The model you choose receives the prompt and attachments of that request. We do not sell personal data or share it for advertising.'),
       section('5. International transfers', 'Some subprocessors are in the USA. Transfers rely on the EU–US Data Privacy Framework where the recipient is certified, or on Standard Contractual Clauses.'),
@@ -82,8 +85,8 @@ export const DOCUMENTS = {
     ],
   },
   cookies: {
-    title: 'Cookie Policy', version: '0.1', updated: '1 December 2026',
-    summary: 'Kaelia uses one strictly necessary cookie and two local preferences. No advertising or tracking cookies, so there is no consent banner.',
+    title: 'Cookie Policy', version: '0.2', updated: '28 December 2026',
+    summary: 'Kaelia uses one strictly necessary cookie and a few local preferences. No advertising or tracking cookies, so there is no consent banner.',
     sections: [
       section('What we use', 'The table below lists everything Kaelia stores in your browser. None of it is used for advertising, analytics profiles or tracking across sites.'),
       section('Why there is no banner', 'Strictly necessary storage and preferences you set yourself do not need consent. If we ever add optional analytics, we will ask first, and refusing will be as easy as accepting.'),
@@ -100,7 +103,7 @@ export const DOCUMENTS = {
     ],
   },
   subprocessors: {
-    title: 'Subprocessors', version: '0.1', updated: '1 December 2026',
+    title: 'Subprocessors', version: '0.2', updated: '28 December 2026',
     summary: 'The services that process data so Kaelia can run, what they receive and where.',
     sections: [section('Changes', 'We update this list before adding a new subprocessor that receives personal data.')],
   },

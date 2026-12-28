@@ -3,11 +3,11 @@ import KaeliaMark from '../KaeliaMark.jsx'
 import { ArrowUpRight, Code2, Eye, Film, Globe2, Image, LoaderCircle, MessageSquare, ShieldCheck, Sparkles, Wallet } from './icons.jsx'
 import { COMPANY, COOKIES, DOCUMENTS, DOCUMENT_ORDER, DRAFT_NOTE, SUBPROCESSORS } from './legal.js'
 import { CATEGORIES, REFUND_DAYS } from './pricing.js'
-import { go, onLink } from './router.js'
+import { onLink } from './router.js'
 import Pricing from './PricingPage.jsx'
 import './site.css'
 
-const TITLES = { '/': 'Kaelia — your AI workspace', '/pricing': 'Pricing — Kaelia', '/login': 'Sign in — Kaelia', '/signup': 'Join the waitlist — Kaelia', '/support': 'Support — Kaelia', '/legal': 'Legal — Kaelia' }
+const TITLES = { '/workspace': 'Workspace — Kaelia', '/pricing': 'Pricing — Kaelia', '/login': 'Sign in — Kaelia', '/signup': 'Join the waitlist — Kaelia', '/support': 'Support — Kaelia', '/legal': 'Legal — Kaelia' }
 
 // Only paths inside the workspace are accepted after sign-in, so ?next= cannot send people elsewhere.
 export function safeNext(value) {
@@ -29,13 +29,9 @@ export default function Site({ path }) {
   const session = useSession()
   const legal = path.match(/^\/legal\/([a-z-]+)\/?$/)
   useEffect(() => { document.title = legal ? `${DOCUMENTS[legal[1]]?.title || 'Legal'} — Kaelia` : TITLES[path] || 'Kaelia' }, [path]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    // Old workspace links (/?conversation=...) go to the workspace. Signed-in visitors stay on the home page: its header offers Open workspace.
-    const query = new URLSearchParams(location.search)
-    if (path === '/' && query.has('conversation')) location.replace('/app' + location.search)
-  }, [path])
   let page
-  if (path === '/') page = <Landing session={session}/>
+  // The home page (/) is a separate static page in web/invest, so it never renders here.
+  if (path === '/workspace' || path === '/workspace/') page = <Landing session={session}/>
   else if (path === '/pricing') page = <Pricing/>
   else if (path === '/login') page = <SignIn session={session}/>
   else if (path === '/signup') page = <Waitlist/>
@@ -54,7 +50,7 @@ export default function Site({ path }) {
 function Header({ session, path }) {
   return <header className="site-header"><div className="site-wrap site-header-row">
     <a className="site-brand" href="/" aria-label="Kaelia home"><KaeliaMark size={30}/><span>Kaelia</span></a>
-    <nav aria-label="Main"><a href="/#features" className="site-nav-link">Features</a><a href="/pricing" className="site-nav-link" aria-current={path === '/pricing' ? 'page' : undefined}>Pricing</a><a href="/support" className="site-nav-link" aria-current={path === '/support' ? 'page' : undefined}>Support</a></nav>
+    <nav aria-label="Main"><a href="/workspace" className="site-nav-link" aria-current={path === '/workspace' ? 'page' : undefined}>Workspace</a><a href="/pricing" className="site-nav-link" aria-current={path === '/pricing' ? 'page' : undefined}>Pricing</a><a href="/support" className="site-nav-link" aria-current={path === '/support' ? 'page' : undefined}>Support</a></nav>
     <div className="site-header-actions">{session?.authenticated
       ? <a className="site-button primary" href="/app">Open workspace</a>
       : <><a className="site-button ghost" href="/login">Sign in</a><a className="site-button primary" href="/signup">Join the waitlist</a></>}</div>
@@ -63,11 +59,12 @@ function Header({ session, path }) {
 
 function Footer() {
   return <footer className="site-footer"><div className="site-wrap site-footer-grid">
-    <div><a className="site-brand" href="/"><KaeliaMark size={26}/><span>Kaelia</span></a><p className="site-muted">An AI workspace by {COMPANY.name}.</p></div>
-    <nav aria-label="Product"><h2>Product</h2><a href="/#features">Features</a><a href="/pricing">Pricing</a><a href="/login">Sign in</a><a href="/signup">Join the waitlist</a></nav>
+    <div><a className="site-brand" href="/"><KaeliaMark size={26}/><span>Kaelia</span></a><p className="site-muted">An agent that trades a virtual account on her own, and a separate AI workspace. Both made by {COMPANY.name}.</p></div>
+    <nav aria-label="Kaelia Investments"><h2>Kaelia Investments</h2><a href="/live">Live screen</a><a href="/#score">Report card</a><a href="/#how">How she trades</a><a href="/#april">Until April</a></nav>
+    <nav aria-label="Workspace"><h2>Workspace</h2><a href="/workspace">What it does</a><a href="/pricing">Pricing</a><a href="/login">Sign in</a><a href="/signup">Join the waitlist</a></nav>
+    <nav aria-label="Help and SYNVIO"><h2>Help</h2><a href="/support">Support</a><a href={`mailto:${COMPANY.privacy}`}>Privacy requests</a><a href={`mailto:${COMPANY.security}`}>Report a vulnerability</a><a href="https://synviocore.xyz">SYNVIO</a></nav>
     <nav aria-label="Legal"><h2>Legal</h2>{DOCUMENT_ORDER.map(id => <a key={id} href={`/legal/${id}`}>{DOCUMENTS[id].title}</a>)}</nav>
-    <nav aria-label="Help"><h2>Help</h2><a href="/support">Support</a><a href={`mailto:${COMPANY.privacy}`}>Privacy requests</a><a href={`mailto:${COMPANY.security}`}>Report a vulnerability</a></nav>
-  </div><div className="site-wrap site-footer-base"><span>© 2026 {COMPANY.name}</span><span>No tracking cookies. No hidden fees.</span></div></footer>
+  </div><div className="site-wrap site-footer-base"><span>© 2026 {COMPANY.name}</span><span>Kaelia Investments is a demonstration with virtual money. It is not investment advice or an offer.</span></div></footer>
 }
 
 const FEATURES = [
@@ -82,7 +79,7 @@ const FEATURES = [
 function Landing({ session }) {
   return <>
     <section className="site-hero"><div className="site-wrap">
-      <p className="site-eyebrow"><span className="site-dot"/>Private beta</p>
+      <p className="site-eyebrow"><span className="site-dot"/>Kaelia workspace, private beta</p>
       <h1>Think, build and create<br/>with <em>Kaelia</em>.</h1>
       <p className="site-lede">One workspace for conversation, apps, images, motion and video. Every model, every price shown before you pay.</p>
       <div className="site-cta">{session?.authenticated
@@ -152,7 +149,7 @@ function SignIn({ session }) {
     } catch (cause) { setError(cause.message); setBusy(false) }
   }
   return <div className="site-wrap site-auth"><form className="site-auth-card" onSubmit={submit} aria-busy={busy}>
-    <KaeliaMark size={44}/><h1>Sign in to Kaelia</h1>
+    <KaeliaMark size={44}/><h1>Sign in to the workspace</h1>
     {session && !session.configured && <p className="site-note" role="status">Sign-in is not configured on this server yet.</p>}
     {!session ? <p className="site-muted"><LoaderCircle className="spin" size={16}/> Checking your session…</p> : <>
       {supabase && <><label htmlFor="si-email">Email</label><input id="si-email" type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} disabled={busy || !session.configured}/></>}
@@ -160,7 +157,7 @@ function SignIn({ session }) {
       {error && <p className="site-error" role="alert">{error}</p>}
       <button className="site-button primary block" disabled={busy || !session.configured}>{busy ? <><LoaderCircle className="spin" size={16}/>Signing in…</> : 'Sign in'}</button>
     </>}
-    <p className="site-muted small">No account yet? Kaelia is invitation-only during the beta. <a href="/signup">Join the waitlist</a></p>
+    <p className="site-muted small">No account yet? The workspace is invitation-only during the beta. You don’t need an account to <a href="/live">watch Kaelia trade</a>. <a href="/signup">Join the waitlist</a></p>
   </form></div>
 }
 
@@ -181,7 +178,7 @@ function Waitlist() {
     <p className="site-muted">We will email you when your invitation is ready. You can ask us to remove your address at any time: <a href={`mailto:${COMPANY.privacy}`}>{COMPANY.privacy}</a>.</p><a className="site-button secondary" href="/">Back to home</a></div></div>
   return <div className="site-wrap site-auth"><form className="site-auth-card" onSubmit={submit} aria-busy={state === 'busy'}>
     <KaeliaMark size={44}/><h1>Join the waitlist</h1>
-    <p className="site-muted">Kaelia is in private beta. Leave your email and we will invite you as accounts open. We only store your email and the choices below.</p>
+    <p className="site-muted">This list is for the Kaelia workspace, which is in private beta. Leave your email and we will invite you as accounts open. We only store your email and the choices below.</p>
     <label htmlFor="wl-email">Email</label><input id="wl-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} disabled={state === 'busy'}/>
     <label className="site-check"><input type="checkbox" checked={terms} onChange={e => setTerms(e.target.checked)} required/>
       <span>I accept the <a href="/legal/terms" target="_blank" rel="noopener">Terms of Service</a> and have read the <a href="/legal/privacy" target="_blank" rel="noopener">Privacy Policy</a>. <span className="site-muted">Required</span></span></label>
@@ -198,11 +195,15 @@ function Support() {
     <h1 className="site-h1">Support</h1>
     <p className="site-sub">Write to us and a person replies within 2 business days.</p>
     <div className="site-features three">
-      <article className="site-card"><span className="site-icon"><MessageSquare size={20}/></span><h3>Help and billing</h3><p>Questions, problems, refunds.</p><a href={`mailto:${COMPANY.support}`}>{COMPANY.support}</a></article>
+      <article className="site-card"><span className="site-icon"><MessageSquare size={20}/></span><h3>Help and billing</h3><p>Questions about the workspace or Kaelia Investments, problems, refunds.</p><a href={`mailto:${COMPANY.support}`}>{COMPANY.support}</a></article>
       <article className="site-card"><span className="site-icon"><ShieldCheck size={20}/></span><h3>Privacy</h3><p>Access, export, correction or deletion of your data.</p><a href={`mailto:${COMPANY.privacy}`}>{COMPANY.privacy}</a></article>
       <article className="site-card"><span className="site-icon"><Eye size={20}/></span><h3>Security</h3><p>Report a vulnerability responsibly.</p><a href={`mailto:${COMPANY.security}`}>{COMPANY.security}</a></article>
     </div>
-    <div className="site-faq"><h2 className="site-h2 small">Common answers</h2>
+    <div className="site-faq"><h2 className="site-h2 small">Kaelia Investments</h2>
+      <details><summary>Can I put money into it?</summary><p>No. Kaelia trades a virtual account on real market prices. We take no deposits, sell no signals and manage nobody's money. If someone offers to trade your money in our name, it is not us: write to {COMPANY.security}.</p></details>
+      <details><summary>Is it investment advice?</summary><p>No. You can watch what she does and why, but it is a test of an agent, not a recommendation to buy or sell anything.</p></details>
+      <details><summary>Do I need an account to watch?</summary><p>No. The <a href="/live">live screen</a> is open to everyone and view only.</p></details>
+      <h2 className="site-h2 small">Workspace</h2>
       <details><summary>How do I delete my account?</summary><p>In the workspace, Settings &gt; Privacy &gt; Delete account. Your content is erased from active systems within 30 days; billing records are kept only as long as tax law requires. Until that setting ships, write to {COMPANY.privacy}.</p></details>
       <details><summary>How do I get my data?</summary><p>Settings &gt; Privacy &gt; Export prepares an archive of your conversations, files and usage. Until then, write to {COMPANY.privacy}.</p></details>
       <details><summary>How do refunds work?</summary><p>See the <a href="/legal/refunds">Refund Policy</a>: the unused part of a top-up returns to the card you paid with, within {REFUND_DAYS} days.</p></details>
@@ -235,5 +236,5 @@ function LegalDocument({ id }) {
 
 function NotFound() {
   return <div className="site-wrap site-auth"><div className="site-auth-card"><KaeliaMark size={44} mood="alert"/><h1>Page not found</h1><p className="site-muted">This address does not exist.</p>
-    <button type="button" className="site-button secondary" onClick={() => go('/')}>Back to home</button></div></div>
+    <button type="button" className="site-button secondary" onClick={() => location.assign('/')}>Back to home</button></div></div>
 }

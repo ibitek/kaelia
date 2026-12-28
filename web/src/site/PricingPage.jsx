@@ -51,9 +51,9 @@ export default function Pricing() {
   const example = refundFor({ paid: 12.3, tax: 2.3, used: 4 })
 
   return <div className="site-wrap site-page">
-    <h1 className="site-h1">Pricing</h1>
+    <h1 className="site-h1">Workspace pricing</h1>
     <p className="site-sub">Provider cost plus a published commission. Nothing else.</p>
-    <p className="site-note" role="note">Kaelia is in private beta: payments are not open yet and usage is shown as estimates. These are the rates that will apply when they open.</p>
+    <p className="site-note" role="note">These prices are for the Kaelia workspace. Watching Kaelia Investments is free and there is nothing to buy there. The workspace is in private beta: payments are not open yet and usage is shown as estimates. These are the rates that will apply when they open.</p>
 
     <h2 className="site-h2 small">Commission by category</h2>
     <div className="site-categories">{categories.map(item => {
