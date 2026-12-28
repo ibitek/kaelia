@@ -130,7 +130,7 @@ function drawLog() {
 const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`; };
 function drawEvo() {
   const e = S.evo; if (!e || S.view !== 'ewolucja') return; const now = Date.now(), T = S.meta.tfs, FA = S.meta.fams, r = 51, dx = r * 1.8, dy = r * 1.62, x0 = 118, y0 = 86;
-  put('#evostats', row('Przetestowane strategie', num(e.trials, 0)) + row('Tempo', e.resting ? 'odpoczywa' : num(e.rate, 1) + ' / s') + row('Nowe rekordy', num(e.improved, 0)));
+  put('#evostats', row('Przetestowane strategie', num(e.trials, 0)) + row('Tempo', e.resting ? 'odpoczywa' : num(e.rate, 1) + ' / s') + row('Nowe rekordy', num(e.improved, 0))); $('#evolearn').hidden = !e.learn; if (e.learn) put('#evolearn', `Strategie na 4 h i 1 dzień uczą się też na ${e.learn} monetach spoza swoich rynków. Drugie tyle jest odłożone tylko na egzamin.`);
   let h = FA.map((f, i) => `<text class="ax" x="${x0 + dx * i}" y="22" text-anchor="middle">${f.label}</text>`).join('') + T.map((t, j) => `<text class="ax" x="6" y="${y0 + dy * j + 5}">${t.k}</text>`).join('');
   for (const c of e.cells) {
     const i = FA.findIndex(f => f.k === c.fam), j = T.findIndex(t => t.k === c.tf), x = x0 + dx * i, y = y0 + dy * j, p = c.top, v = p?.val, box = (q, more) => `<rect class="cell" x="${(x - q).toFixed(1)}" y="${(y - q * 0.76).toFixed(1)}" width="${2 * q}" height="${(q * 1.52).toFixed(1)}" rx="12" ${more}/>`;
