@@ -212,7 +212,7 @@ function route() {
 }
 const openMarket = sym => { shut(); cSel.sym = sym; if (location.hash === '#rynek') pickSym(sym); else location.hash = 'rynek'; };
 const ai = mount({ $, S, put, row, num, sgn, usd, susd, pct, px, big, cls, esc, hhmm, dt, age, coin, cmd, toast, openMarket });
-const komp = mountKompas({ $, S, put, row, num, usd, susd, pct, cls, esc, hhmm, dd, age, coin });
+const komp = mountKompas({ $, S, put, row, num, usd, susd, pct, cls, esc, hhmm, dd, age, coin, toast });
 const pil = mountPilot({ $, S, put, row, num, usd, susd, cls, esc, hhmm, dd, cmd });
 const scalp = mountScalp({ $, S, put, row, num, usd, susd, pct, px, cls, esc, hhmm, coin, cmd, beep: f => beep(f) });
 const swarm = new Swarm($('#swarm-bg'), $('#swarm'), {
