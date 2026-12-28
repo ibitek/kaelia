@@ -541,7 +541,7 @@ Ostatnia odmowa: {} => Last refusal: {}
 Zaloguj się na => Log in at
 i przejdź do trybu Demo Trading. => and switch to Demo Trading mode.
 Zweryfikuj konto i wypełnij kwestionariusz o kontraktach. Bez tego OKX nie daje kontraktów nawet na demo. => Verify the account and fill in the derivatives questionnaire. Without them OKX offers no contracts, even on demo.
-W trybie demo otwórz stronę kluczy API i utwórz klucz. @@ the API keys page and create a key. Tick read and trade, every market and coin on the list, no withdrawals.
+W trybie demo otwórz stronę kluczy API i utwórz klucz. Zaznacz odczyt i handel, rynek Expiry (to kontrakty) i wszystkie monety, bez wypłat. => In demo mode open the API keys page and create a key. Tick read and trade, the Expiry market (these are the contracts) and all coins, no withdrawals.
 Wklej klucz, sekret i hasło poniżej. Zostają w pliku na tym komputerze i nie trafiają na stronę ani do AI. => Paste the key, secret and passphrase below. They stay in a file on this computer and never reach the website or the AI.
 Klucz API => API key
 Klucz API demo OKX => OKX demo API key
@@ -589,6 +589,7 @@ OKX nie zna takiego klucza. => OKX does not know this key.
 Zły sekret klucza. => Wrong key secret.
 Klucz nie ma prawa do handlu. => The key has no trading right.
 OKX nie pozwala temu kluczowi grać kontraktami. Sprawdź na OKX, czy klucz ma rynek Futures. => OKX does not let this key trade contracts. Check on OKX that the key has the Futures market.
+OKX nie pozwala temu kluczowi grać kontraktami. Sprawdź na OKX, czy klucz ma rynek Expiry. => OKX does not let this key trade contracts. Check on OKX that the key has the Expiry market.
 Klucz nie ma zgody na handel tą monetą lub kontraktami. => The key may not trade this coin or contracts.
 Na koncie demo brakuje dolarów na zabezpieczenie. => The demo account lacks dollars for collateral.
 Konto demo jest w trybie bez kontraktów. Włącz na OKX tryb Futures. => The demo account is in a mode without contracts. Turn on Futures mode on OKX.
