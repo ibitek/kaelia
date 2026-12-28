@@ -205,7 +205,7 @@ function pickSym(sym) { cSel.sym = sym; cmd({ cmd: 'focus', sym }); drawSyms(S.p
 // Pięć działów zamiast jedenastu zakładek: pierwszy widok w dziale jest w głównym menu
 const GROUPS = [[['kompas', 'Kompas'], ['scalping', 'Scalping']], [['rynek', 'Wykresy'], ['radar', 'Radar'], ['wiadomosci', 'Wiadomości']], [['narada', 'Narada'], ['agenci', 'Agenci'], ['laboratorium', 'Laboratorium'], ['ewolucja', 'Ewolucja']], [['koszty', 'Koszty'], ['dziennik', 'Dziennik']]];
 function route() {
-  const v = ['roj', 'autopilot', 'narada', 'kompas', 'scalping', 'radar', 'wiadomosci', 'ewolucja', 'rynek', 'agenci', 'laboratorium', 'koszty', 'dziennik'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'roj'; S.view = v;
+  const v = ['roj', 'autopilot', 'narada', 'kompas', 'okx', 'scalping', 'radar', 'wiadomosci', 'ewolucja', 'rynek', 'agenci', 'laboratorium', 'koszty', 'dziennik'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'roj'; S.view = v;
   for (const e of document.querySelectorAll('.view')) e.hidden = e.id !== 'v-' + v; const G = GROUPS.find(g => g.some(x => x[0] === v)) || [[v]]; $('#sub').hidden = G.length < 2; put('#sub', G.length < 2 ? '' : G.map(([k, n]) => `<a href="#${k}">${n}</a>`).join(''));
   for (const a of document.querySelectorAll('nav a')) { const h = a.getAttribute('href').slice(1); h === v || a.parentElement.id === 'nav' && h === G[0][0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); }
   swarm.on = v === 'roj'; if (!S.meta) return; if (S.st?.ready) { drawState(); if (v === 'roj') equity(); if (v === 'rynek') { drawSyms(S.p); pickSym(cSel.sym); } } drawEvo(); drawLog(); ai.draw(); scalp.draw(); komp.draw(); pil.draw();
