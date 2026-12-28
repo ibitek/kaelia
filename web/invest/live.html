@@ -5,7 +5,7 @@
 <title>Kaelia Investments</title>
 <link rel="icon" href="/inwestycje/icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0c0e12"><meta name="description" content="Live: a bot trades virtual money at real Binance prices. View only.">
-<link rel="stylesheet" href="/inwestycje/fonts.css"><link rel="stylesheet" href="/inwestycje/style.css"><link rel="stylesheet" href="/inwestycje/podglad.css">
+<link rel="stylesheet" href="/inwestycje/fonts.css"><link rel="stylesheet" href="/inwestycje/style.css"><link rel="stylesheet" href="/inwestycje/motywy.css"><link rel="stylesheet" href="/inwestycje/podglad.css">
 </head>
 <body>
 <header class="top">
@@ -14,7 +14,7 @@
     <a href="#roj">Pulpit</a><a href="#autopilot">Autopilot</a><a href="#kompas">Portfele</a><a href="#okx">OKX</a><a href="#rynek">Rynki</a><a href="#narada">Zespół</a><a href="#koszty">Rachunek</a>
   </nav>
   <div class="status"><span id="net" class="net">Łączenie</span><span class="inplay" id="inplay" title="Wartość wszystkich otwartych pozycji"></span><span class="demo" title="Prawdziwe ceny, wirtualne pieniądze">Podgląd, wirtualne pieniądze</span></div>
-  <div class="acts"><a class="about" href="/">O Kaelii</a><button id="lang" class="lang" aria-label="Przełącz na polski" lang="pl"><span class="on">EN</span><span>PL</span></button><button id="pause">Pauza</button><button id="flat" class="danger">Zamknij wszystko</button><button id="ctl" aria-expanded="false">Sterowanie</button><button id="chatbtn" aria-expanded="false">Czat</button></div>
+  <div class="acts"><a class="about" href="/">O Kaelii</a><div class="themes" data-motywy role="group" aria-label="Motyw"><button data-motyw="domyslny" aria-pressed="true" aria-label="Motyw domyślny" title="Motyw domyślny"><i></i></button><button data-motyw="mroczny" aria-pressed="false" aria-label="Motyw mroczny" title="Motyw mroczny"><i></i></button><button data-motyw="pro" aria-pressed="false" aria-label="Motyw profesjonalny" title="Motyw profesjonalny"><i></i></button></div><button id="lang" class="lang" aria-label="Przełącz na polski" lang="pl"><span class="on">EN</span><span>PL</span></button><button id="pause">Pauza</button><button id="flat" class="danger">Zamknij wszystko</button><button id="ctl" aria-expanded="false">Sterowanie</button><button id="chatbtn" aria-expanded="false">Czat</button></div>
 </header>
 <div id="zdalny" role="status" hidden></div>
 <nav id="sub" class="sub" aria-label="Widoki w tym dziale" hidden></nav>
@@ -35,6 +35,8 @@
     </div>
     <div class="stage">
       <canvas id="swarm-bg"></canvas><canvas id="swarm" role="img" aria-label="Mapa rynków: roboty krążące wokół rynków"></canvas>
+      <div id="centrala" class="centrala"></div>
+      <div id="prodesk" class="prodesk"></div>
       <div id="tip" class="tip" hidden></div>
       <details class="key"><summary>Jak to czytać</summary>
         <ul>

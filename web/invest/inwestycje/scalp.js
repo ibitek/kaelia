@@ -4,7 +4,7 @@ export function mount({ $, S, put, row, num, usd, susd, pct, px, cls, esc, hhmm,
   const why = w => /^stop/.test(w) ? 'stop' : /^cel/.test(w) ? 'cel' : /^minął/.test(w) ? 'czas' : esc(w);
   function curve(L) {
     if (L.length < 2) return '<p class="empty">Wykres ruszy po dwóch zamkniętych pozycjach.</p>'; const W = 760, H = 150, y = L.map(p => p[1]), a = Math.min(0, ...y), b = Math.max(0, ...y), r = b - a || 1, X = i => i / (L.length - 1) * (W - 70), Y = v => 10 + (b - v) / r * (H - 20), e = y.at(-1);
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Wynik scalpingu: ${susd(e)}"><line x1="0" x2="${W - 70}" y1="${Y(0)}" y2="${Y(0)}" stroke="#5b6472"/><polyline points="${y.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--honey2)" stroke-width="2"/><circle cx="${X(L.length - 1)}" cy="${Y(e)}" r="4" fill="var(--honey)"/><text x="${W - 60}" y="${Y(e) + 4}">${susd(e)}</text></svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Wynik scalpingu: ${susd(e)}"><line x1="0" x2="${W - 70}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--zero)"/><polyline points="${y.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--honey2)" stroke-width="2"/><circle cx="${X(L.length - 1)}" cy="${Y(e)}" r="4" fill="var(--honey)"/><text x="${W - 60}" y="${Y(e) + 4}">${susd(e)}</text></svg>`;
   }
   function lanes() {
     if (!V()) return; const now = Date.now(), L = S.st.pos.filter(p => p.id === 'SKALP').sort((a, b) => a.t0 - b.t0);

@@ -1,4 +1,5 @@
 import { robot, EAR } from './robots.js';
+import { theme } from './motyw.js';
 // Mapa rynków. Każdy efekt odpowiada prawdziwemu zdarzeniu: transakcji, pozycji, likwidacji.
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const rgba = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
@@ -11,8 +12,9 @@ const disc = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, TAU); };
 export class Swarm {
   constructor(bg, fg, { onHover, onPick, fmt }) {
     Object.assign(this, { bg, fg, onHover, onPick, fmt }); this.b = bg.getContext('2d'); this.f = fg.getContext('2d');
-    this.C = { up: css('--up'), down: css('--down'), honey: css('--honey'), ai: css('--ai'), hunt: css('--hunt'), upt: css('--upt'), downt: css('--downt'), ink: css('--ink'), dim: css('--dim'), bg: css('--bg'), panel: css('--panel'), line: css('--line') };
+    this.dress = () => { this.look = theme() === 'domyslny'; this.C = { up: css('--up'), down: css('--down'), honey: css('--honey'), ai: css('--ai'), hunt: css('--hunt'), upt: css('--upt'), downt: css('--downt'), ink: css('--ink'), dim: css('--dim'), bg: css('--bg'), panel: css('--panel'), line: css('--line') }; }; this.dress();
     this.nodes = {}; this.bees = new Map(); this.waves = []; this.eq = 1e4; this.start = 1e4; this.shown = 1e4; this.mouse = null; this.on = true; this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    addEventListener('motyw', () => { this.dress(); this.waves = []; if (this.look) this.size(); });
     new ResizeObserver(() => this.size()).observe(bg.parentElement);
     fg.addEventListener('pointermove', e => { const r = fg.getBoundingClientRect(); this.mouse = [e.clientX - r.left, e.clientY - r.top]; });
     fg.addEventListener('pointerleave', () => { this.mouse = null; onHover(null); });
@@ -20,7 +22,7 @@ export class Swarm {
     this.seen = performance.now(); const wake = () => { this.seen = performance.now(); }; for (const e of ['pointermove', 'pointerdown', 'keydown']) addEventListener(e, wake, { passive: true });
     const loop = t => { if (this.on && !document.hidden && this.w) this.frame(t); setTimeout(() => requestAnimationFrame(loop), 1000 / this.rate()); }; requestAnimationFrame(loop);
   }
-  rate() { return this.still || !this.on || document.hidden ? 1 : this.mouse ? FPS.hover : performance.now() - this.seen > IDLE ? FPS.idle : FPS.calm; }
+  rate() { return this.still || !this.on || !this.look || document.hidden ? 1 : this.mouse ? FPS.hover : performance.now() - this.seen > IDLE ? FPS.idle : FPS.calm; }
   size() {
     const p = this.bg.parentElement, w = p.clientWidth, h = p.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w || !h) return;
     this.w = w; this.h = h; this.d = d; this.pics = new Map(); this.bt = 0; for (const c of [this.bg, this.fg]) { c.width = w * d; c.height = h * d; } this.b.setTransform(d, 0, 0, d, 0, 0); this.f.setTransform(d, 0, 0, d, 0, 0); this.place();
@@ -63,7 +65,7 @@ export class Swarm {
     return best;
   }
   frame(t) {
-    if (!this.N || !this.R) return;
+    if (!this.N || !this.R || !this.look) return;
     const { f, w, h, cx, cy, R } = this, dt = Math.min(0.4, (t - (this.pt || t)) / 1000); this.pt = t;
     if (this.still || !this.bt || t - this.bt >= BACK) { this.bt = t; this.back(); }
     f.clearRect(0, 0, w, h);

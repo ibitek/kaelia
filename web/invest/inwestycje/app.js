@@ -1,3 +1,4 @@
+import { theme, setTheme, THEMES } from './motyw.js';
 import { createChart, LineSeries, AreaSeries, CandlestickSeries, HistogramSeries, createSeriesMarkers } from './vendor/lightweight-charts.js';
 import { Swarm } from './swarm.js';
 import { mount } from './ai.js';
@@ -5,6 +6,8 @@ import { face } from './robots.js';
 import { mount as mountScalp } from './scalp.js';
 import { mount as mountKompas } from './kompas.js';
 import { mount as mountPilot } from './pilot.js';
+import { mount as mountCentrala } from './centrala.js';
+import { mount as mountPro } from './pro.js';
 import { LOC, DAY, tr, trDom, setWords, start as startLang } from './i18n.js';
 
 const $ = s => document.querySelector(s), S = { log: [], trades: [], view: 'roj' };
@@ -39,12 +42,19 @@ let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.clas
 async function cmd(o, ok) { try { const r = await fetch('/api/cmd', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }), j = await r.json(); if (!r.ok) throw new Error(j.error); if (ok) toast(ok); return true; } catch (e) { toast('Nie udało się: ' + e.message); return false; } }
 
 // ---------- wykresy ----------
-const base = () => ({ autoSize: true, layout: { background: { color: 'transparent' }, textColor: css('--dim'), fontFamily: 'Spline, Consolas, monospace', fontSize: 11 }, grid: { vertLines: { visible: false }, horzLines: { color: '#222831' } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: true }, crosshair: { mode: 0 }, localization: { locale: LOC } });
+const base = () => ({ autoSize: true, layout: { background: { color: 'transparent' }, textColor: css('--dim'), fontFamily: css('--mono'), fontSize: 11 }, grid: { vertLines: { visible: false }, horzLines: { color: css('--grid') } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: true }, crosshair: { mode: 0 }, localization: { locale: LOC } });
+const area = () => ({ lineColor: css('--honey2'), topColor: `rgba(${css('--area')},.2)`, bottomColor: `rgba(${css('--area')},0)` });
+// Zmiana motywu na żywo: wykresy dostają nowe kolory, a reszta rysuje się od nowa
+function dress() {
+  const o = base(), u = css('--up'), d = css('--down'); if (eqC) { eqC.applyOptions(o); eqL.applyOptions(area()); eqB.applyOptions({ color: css('--dim') }); }
+  if (cC) { cC.applyOptions(o); cS.applyOptions({ upColor: u, downColor: d, wickUpColor: u, wickDownColor: d }); lines.k = null; marks(); lines(); }
+  if (S.st?.ready) route();
+}
 const local = t => t - new Date(t * 1000).getTimezoneOffset() * 60;
 let eqC, eqL, eqB, cC, cS, cV, cM, cLines = [], cSel = { sym: 'BTCUSDT', tf: '1m' }, cBar;
 async function equity() {
-  if (!eqC) { eqC = createChart($('#eqchart'), { ...base(), handleScroll: false, handleScale: false }); eqB = eqC.addSeries(LineSeries, { color: css('--dim'), lineWidth: 1, priceLineVisible: false, lastValueVisible: false, priceFormat: { type: 'price', precision: 0, minMove: 1 } }); eqL = eqC.addSeries(AreaSeries, { lineColor: css('--honey2'), topColor: 'rgba(201,141,20,.2)', bottomColor: 'rgba(201,141,20,0)', lineWidth: 2, priceLineVisible: false, priceFormat: { type: 'price', precision: 0, minMove: 1 } }); }
-  const e = await fetch('/api/equity').then(r => r.json()), m = new Map(e.map(x => [local(Math.floor(x[0] / 1000)), x])), a = [...m].sort((x, y) => x[0] - y[0]);
+  if (!eqC) { eqC = createChart($('#eqchart'), { ...base(), handleScroll: false, handleScale: false }); eqB = eqC.addSeries(LineSeries, { color: css('--dim'), lineWidth: 1, priceLineVisible: false, lastValueVisible: false, priceFormat: { type: 'price', precision: 0, minMove: 1 } }); eqL = eqC.addSeries(AreaSeries, { ...area(), lineWidth: 2, priceLineVisible: false, priceFormat: { type: 'price', precision: 0, minMove: 1 } }); }
+  const e = S.eqh = await fetch('/api/equity').then(r => r.json()), m = new Map(e.map(x => [local(Math.floor(x[0] / 1000)), x])), a = [...m].sort((x, y) => x[0] - y[0]);
   eqL.setData(a.map(([t, x]) => ({ time: t, value: x[1] }))); eqB.setData(a.map(([t, x]) => ({ time: t, value: x[2] }))); eqC.timeScale().fitContent();
 }
 async function candles() {
@@ -103,7 +113,7 @@ function drawState() {
     const sk = s.pos.filter(p => p.id === 'SKALP' && p.fund), pf = s.pos.filter(p => p.port && p.fund), ps = s.pos.filter(p => p.id !== 'SKALP' && !p.port && (p.fund || p.want)).sort((a, b) => b.fund - a.fund); $('#poscnt').textContent = ps.filter(p => p.fund).length || '';
     put('#poslist', (pf.length ? `<p class="why"><a href="#kompas">Kompas</a>: ${pf.length} pozycji za ${usd(pf.reduce((a, p) => a + p.fund, 0), 0)}, teraz <span class="${cls(pf.reduce((a, p) => a + p.pnl, 0))}">${susd(pf.reduce((a, p) => a + p.pnl, 0))}</span></p>` : '') + (sk.length ? `<p class="why"><a href="#scalping">Scalping</a>: otwarte ${sk.length}, teraz <span class="${cls(sk.reduce((a, p) => a + p.pnl, 0))}">${susd(sk.reduce((a, p) => a + p.pnl, 0))}</span></p>` : '') + ps.map(p => posRow(p)).join('') || `<p class="empty">${off ? 'Handel wstrzymany.' : team ? 'Teraz bez pozycji. Agenci czekają na swoje sygnały.' : 'Fundusz jest w gotówce, dopóki któraś strategia nie zda egzaminu.'}</p>`);
   }
-  swarm.state(s); ai.drawCosts();
+  swarm.state(s); centrala.draw(); pro.draw(); ai.drawCosts();
   if (S.view === 'rynek') { const ps = s.pos.filter(p => p.sym === cSel.sym).sort((a, b) => b.fund - a.fund); put('#mpos', ps.map(p => posRow(p)).join('') || '<p class="empty">Nikt nie ma tu teraz pozycji.</p>'); lines(); }
   if (S.view === 'agenci') drawAgents();
   if (S.view === 'ewolucja') { const x = s.spread; put('#spread', x ? `<p class="note">Kupuje najsilniejsze monety i gra na spadek najsłabszych, więc nie musi zgadywać kierunku całego rynku.</p><p class="why ${x.ok ? 'pos' : 'neg'}">${x.ok ? 'Zdała egzamin, dostaje pieniądze.' : x.past ? `Historia zdana. Na sucho musi jeszcze zarobić w ${x.trades} pozycjach.` : 'Nie zdała egzaminu, ćwiczy na sucho.'}</p><dl class="rows">${row('Pewność, że to nie fart', `${Math.round((x.full || 0) * 100)}%`) + row(x.crutch ? `Pewność bez ${coin(x.crutch)}` : 'Pewność bez jednej monety', `${Math.round(x.conf * 100)}%, próg ${Math.round(x.need * 100)}%`) + row('Sharpe: nauka', num(x.train, 2), cls(x.train)) + row('Sharpe: sprawdzian', num(x.val, 2), cls(x.val)) + row('Sharpe: egzamin', num(x.hold, 2), cls(x.hold)) + row('Na żywo, otwarty układ', pct(x.now, 2), cls(x.now)) + row('Na żywo, zamknięte', x.live.n ? `${pct(x.live.sum, 2)} z ${x.live.n}` : 'jeszcze nic')}</dl><p class="note">Kupno: ${x.long.map(coin).join(', ') || 'brak'}. Na spadek: ${x.short.map(coin).join(', ') || 'brak'}. Zmiana układu co ${x.g.hold} dni.</p>` : '<p class="note">Egzamin właśnie trwa.</p>'); }
@@ -134,7 +144,7 @@ function drawEvo() {
   let h = FA.map((f, i) => `<text class="ax" x="${x0 + dx * i}" y="22" text-anchor="middle">${f.label}</text>`).join('') + T.map((t, j) => `<text class="ax" x="6" y="${y0 + dy * j + 5}">${t.k}</text>`).join('');
   for (const c of e.cells) {
     const i = FA.findIndex(f => f.k === c.fam), j = T.findIndex(t => t.k === c.tf), x = x0 + dx * i, y = y0 + dy * j, p = c.top, v = p?.val, box = (q, more) => `<rect class="cell" x="${(x - q).toFixed(1)}" y="${(y - q * 0.76).toFixed(1)}" width="${2 * q}" height="${(q * 1.52).toFixed(1)}" rx="12" ${more}/>`;
-    const col = v == null ? css('--raise') : mix(css('--mid'), v > 0 ? '#1f7d6d' : '#a8324d', Math.min(1, Math.abs(v) / 2)), hot = now - c.hitAt < 6000;
+    const col = v == null ? css('--raise') : mix(css('--mid'), css(v > 0 ? '--cellup' : '--celldn'), Math.min(1, Math.abs(v) / 2)), hot = now - c.hitAt < 6000;
     h += `<g class="hx" ${p ? `data-agent="${p.id}" tabindex="0" role="button"` : ''} aria-label="${fam(c.fam)} ${c.tf}: ${v == null ? 'brak wyniku' : 'sprawdzian ' + num(v, 1)}"><title>${fam(c.fam)}, ${c.tf}. Prób: ${c.tried}. ${p ? `Najlepszy: ${p.name}, nauka ${num(p.train, 2)}, sprawdzian ${v == null ? 'brak' : num(v, 2)}${p.hold == null ? '' : `, egzamin ${num(p.hold, 2)}, pewność ${Math.round(p.conf * 100)}%`}` : 'Jeszcze pusto'}</title>${box(r - 7, `fill="${col}" ${hot ? `stroke="${css('--ink')}" stroke-width="2"` : ''}`)}${p?.ok ? box(r - 11, `fill="none" stroke="${css('--honey')}" stroke-width="3"`) : ''}<text class="v" x="${x}" y="${y + 3}">${v == null ? '·' : sgn(v, 1)}</text><text class="m" x="${x}" y="${y + 21}">${p?.conf == null ? '' : Math.round(p.conf * 100) + '%'}</text></g>`;
   }
   put('#comb', h);
@@ -143,11 +153,11 @@ function drawEvo() {
 const W = 420, H = 190, L = 34, B = 24; const ticks = (a, b, n = 4) => { const s = (b - a) / n, m = 10 ** Math.floor(Math.log10(s)), q = [1, 2, 5, 10].find(k => k * m >= s) * m, o = []; for (let v = Math.ceil(a / q) * q; v <= b + 1e-9; v += q) o.push(+v.toFixed(6)); return o; };
 function plot(sel, d, cols, names) {
   if (d.length < 2) return put(sel, '<p class="empty">Wykres pojawi się po pierwszych 500 próbach.</p>'); const xs = d.map(p => p[0]), ys = d.flatMap(p => p.slice(1)), x0 = xs[0], x1 = xs.at(-1), a = Math.min(0, ...ys), b = Math.max(...ys) * 1.08 || 1, X = v => L + (v - x0) / (x1 - x0 || 1) * (W - L - 34), Y = v => H - B - (v - a) / (b - a) * (H - B - 8);
-  put(sel, `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${names.join(' i ')}"><title>${names.map((n, i) => `${n}: ${num(d.at(-1)[i + 1], 2)}`).join(', ')}</title>${ticks(a, b).map(v => `<line x1="${L}" x2="${W - 34}" y1="${Y(v)}" y2="${Y(v)}" stroke="#262c35"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${num(v, v % 1 ? 1 : 0)}</text>`).join('')}<text x="${L}" y="${H - 5}">${num(x0, 0)} prób</text><text x="${W - 34}" y="${H - 5}" text-anchor="end">${num(x1, 0)}</text>${cols.map((c, i) => `<polyline points="${d.map(p => X(p[0]).toFixed(1) + ',' + Y(p[i + 1]).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(x1)}" cy="${Y(d.at(-1)[i + 1])}" r="4" fill="${c}" stroke="${css('--panel')}" stroke-width="2"/><text x="${W - 27}" y="${Y(d.at(-1)[i + 1]) + 4}">${num(d.at(-1)[i + 1], 1)}</text>`).join('')}</svg>`);
+  put(sel, `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${names.join(' i ')}"><title>${names.map((n, i) => `${n}: ${num(d.at(-1)[i + 1], 2)}`).join(', ')}</title>${ticks(a, b).map(v => `<line x1="${L}" x2="${W - 34}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${num(v, v % 1 ? 1 : 0)}</text>`).join('')}<text x="${L}" y="${H - 5}">${num(x0, 0)} prób</text><text x="${W - 34}" y="${H - 5}" text-anchor="end">${num(x1, 0)}</text>${cols.map((c, i) => `<polyline points="${d.map(p => X(p[0]).toFixed(1) + ',' + Y(p[i + 1]).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(x1)}" cy="${Y(d.at(-1)[i + 1])}" r="4" fill="${c}" stroke="${css('--panel')}" stroke-width="2"/><text x="${W - 27}" y="${Y(d.at(-1)[i + 1]) + 4}">${num(d.at(-1)[i + 1], 1)}</text>`).join('')}</svg>`);
 }
 function scatter(d) {
   if (d.length < 3) return put('#evoscatter', '<p class="empty">Czekam na pierwsze udane próby.</p>'); const c = v => Math.max(-3, Math.min(3.5, v)), X = v => L + (c(v) + 3) / 6.5 * (W - L - 12), Y = v => H - B - 8 - (c(v) + 3) / 6.5 * (H - B - 16);
-  put('#evoscatter', `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Nauka kontra sprawdzian">${[-2, 0, 2].map(v => `<line x1="${L}" x2="${W - 12}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v ? '#262c35' : '#5b6472'}"/><line y1="8" y2="${H - B - 8}" x1="${X(v)}" x2="${X(v)}" stroke="${v ? '#262c35' : '#5b6472'}"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${num(v, 0)}</text><text x="${X(v)}" y="${H - 14}" text-anchor="middle">${num(v, 0)}</text>`).join('')}<text x="${W - 12}" y="${H - 1}" text-anchor="end">nauka →</text><text x="${L + 5}" y="17">↑ sprawdzian</text>${d.map((p, i) => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="4" fill="${css('--honey2')}" fill-opacity="${(0.25 + 0.65 * i / d.length).toFixed(2)}" stroke="${css('--panel')}"><title>${p[2]}: nauka ${num(p[0], 2)}, sprawdzian ${num(p[1], 2)}</title></circle>`).join('')}</svg>`);
+  put('#evoscatter', `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Nauka kontra sprawdzian">${[-2, 0, 2].map(v => `<line x1="${L}" x2="${W - 12}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(${v ? '--rule' : '--zero'})"/><line y1="8" y2="${H - B - 8}" x1="${X(v)}" x2="${X(v)}" stroke="var(${v ? '--rule' : '--zero'})"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${num(v, 0)}</text><text x="${X(v)}" y="${H - 14}" text-anchor="middle">${num(v, 0)}</text>`).join('')}<text x="${W - 12}" y="${H - 1}" text-anchor="end">nauka →</text><text x="${L + 5}" y="17">↑ sprawdzian</text>${d.map((p, i) => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="4" fill="${css('--honey2')}" fill-opacity="${(0.25 + 0.65 * i / d.length).toFixed(2)}" stroke="${css('--panel')}"><title>${p[2]}: nauka ${num(p[0], 2)}, sprawdzian ${num(p[1], 2)}</title></circle>`).join('')}</svg>`);
 }
 
 // ---------- panel boczny ----------
@@ -158,7 +168,7 @@ async function openAgent(id) {
   h += `<h2>Zasady</h2><ul>${a.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
   if (x) {
     const c = x.curve, a0 = Math.min(0, ...c), b = Math.max(0.001, ...c), X = i => i / (c.length - 1) * 400, Y = v => 128 - (v - a0) / (b - a0) * 106, [p, q] = x.cuts;
-    h += `<h2>Test na historii, po kosztach</h2><div class="curve"><svg viewBox="0 0 400 150" role="img" aria-label="Krzywa zysku w teście"><rect x="${p * 400}" width="${(q - p) * 400}" y="16" height="114" fill="#1e232b"/><rect x="${q * 400}" width="${(1 - q) * 400}" y="16" height="114" fill="#3a2413"/><line x2="400" y1="${Y(0)}" y2="${Y(0)}" stroke="#5b6472"/><polyline points="${c.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${css('--honey2')}" stroke-width="2"/><text x="2" y="11">nauka</text><text x="${p * 400 + 3}" y="11">sprawdzian</text><text x="${q * 400 + 3}" y="11">egzamin</text><text x="0" y="146">${dd(x.from)}</text><text x="400" y="146" text-anchor="end">${dd(x.to)}</text></svg></div>
+    h += `<h2>Test na historii, po kosztach</h2><div class="curve"><svg viewBox="0 0 400 150" role="img" aria-label="Krzywa zysku w teście"><rect x="${p * 400}" width="${(q - p) * 400}" y="16" height="114" fill="var(--raise)"/><rect x="${q * 400}" width="${(1 - q) * 400}" y="16" height="114" fill="var(--late)"/><line x2="400" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--zero)"/><polyline points="${c.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${css('--honey2')}" stroke-width="2"/><text x="2" y="11">nauka</text><text x="${p * 400 + 3}" y="11">sprawdzian</text><text x="${q * 400 + 3}" y="11">egzamin</text><text x="0" y="146">${dd(x.from)}</text><text x="400" y="146" text-anchor="end">${dd(x.to)}</text></svg></div>
     <table class="table"><thead><tr><th></th><th class="n">Zwrot</th><th class="n">Sharpe</th><th class="n">Obsunięcie</th></tr></thead><tbody>${[['Nauka', x.train], ['Sprawdzian', x.val], ['Egzamin', x.hold]].map(([n, s]) => `<tr><td>${n}, ${num(s.days, 0)} dni</td><td class="n ${cls(s.net)}">${pct(s.net)}</td><td class="n">${num(s.sharpe, 2)}</td><td class="n">${num(s.dd * 100, 1)}%</td></tr>`).join('')}</tbody></table>
     <h2>Czy to nie fart?</h2><p>Pewność <b>${Math.round(x.conf * 100)}%</b>, z poprawką na liczbę różnych strategii sprawdzonych na tym interwale (${x.looks}). Po drobnym poruszeniu liczb zarabia ${Math.round(x.sturdy * 100)}% kopii.</p><p class="note" style="margin-top:6px">${a.verdict.length ? 'Nie dostaje kapitału: ' + a.verdict.map(esc).join(', ') + '.' : 'Zdaje wszystkie progi obecnego profilu ryzyka.'}</p>
     ${a.abroad ? `<h2>Monety, których nie znał</h2><dl class="rows">${row('Sharpe na monetach odłożonych na egzamin', num(a.abroad.s, 2), cls(a.abroad.s))}${a.abroad.all ? row('Sharpe na wszystkich obcych monetach', num(a.abroad.all.s, 2), cls(a.abroad.all.s)) : ''}${row('Starsze lata i nowsze', num(a.abroad.a, 2) + ' i ' + num(a.abroad.b, 2))}${row('Monety na plusie', `${a.abroad.plus} z ${a.abroad.coins}`)}</dl>` : ''}
@@ -190,7 +200,7 @@ function drawCtl() {
   <h2>Moc hodowli</h2><p class="note" id="pw">${s.power ? `Wątki procesora: ${s.power} z ${S.meta.cores}` : 'Hodowla stoi, handel działa'}</p><input type="range" id="power" min="0" max="${S.meta.cores}" value="${s.power}" aria-label="Moc hodowli">
   <h2>Rynki</h2>${S.meta.markets.map(m => `<label class="sw"><span>${m.name}</span><input type="checkbox" data-mk="${m.sym}" ${s.markets[m.sym] ? 'checked' : ''}></label>`).join('')}
   <h2>Podgląd dla znajomych</h2><label class="sw"><span>Pokazuj ten ekran na usekaelia.xyz</span><input type="checkbox" data-set="share" ${s.share?.on ? 'checked' : ''}></label><p class="note">Każdy, kto zna adres, widzi wszystko to, co Ty: także czat, narady i wydatki na AI. Nikt nie może tam pisać ani zmieniać ustawień.</p>
-  <h2>Ekran</h2><label class="sw"><span>Dźwięki wejść i wyjść</span><input type="checkbox" id="snd" ${sound() ? 'checked' : ''}></label>
+  <h2>Ekran</h2><div class="modes">${Object.entries(THEMES).map(([k, x]) => `<button class="${theme() === k ? 'on' : ''}" data-motyw="${k}">${x[0]}</button>`).join('')}</div><label class="sw"><span>Dźwięki wejść i wyjść</span><input type="checkbox" id="snd" ${sound() ? 'checked' : ''}></label>
   <h2>Konto demo</h2><p class="note">Zaczyna od 10 000 $ i czyści historię transakcji. Wyhodowane strategie zostają.</p><div class="brow" style="margin-top:8px"><button class="danger" id="reset">${S.sure ? 'Na pewno? Kliknij jeszcze raz' : 'Wyzeruj konto demo'}</button></div>`);
 }
 const shut = () => { $('#drawer').hidden = true; last.delete($('#drawer')); S.drawer = null; $('#ctl').setAttribute('aria-expanded', 'false'); };
@@ -209,7 +219,7 @@ function route() {
   const v = ['roj', 'autopilot', 'narada', 'kompas', 'okx', 'scalping', 'radar', 'wiadomosci', 'ewolucja', 'rynek', 'agenci', 'laboratorium', 'koszty', 'dziennik'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'roj'; S.view = v;
   for (const e of document.querySelectorAll('.view')) e.hidden = e.id !== 'v-' + v; const G = GROUPS.find(g => g.some(x => x[0] === v)) || [[v]]; $('#sub').hidden = G.length < 2; put('#sub', G.length < 2 ? '' : G.map(([k, n]) => `<a href="#${k}">${n}</a>`).join(''));
   for (const a of document.querySelectorAll('nav a')) { const h = a.getAttribute('href').slice(1); h === v || a.parentElement.id === 'nav' && h === G[0][0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); }
-  swarm.on = v === 'roj'; if (!S.meta) return; if (S.st?.ready) { drawState(); if (v === 'roj') equity(); if (v === 'rynek') { drawSyms(S.p); pickSym(cSel.sym); } } drawEvo(); drawLog(); ai.draw(); scalp.draw(); komp.draw(); pil.draw();
+  swarm.on = v === 'roj'; if (v !== 'roj') centrala.kino(false); if (!S.meta) return; if (S.st?.ready) { drawState(); if (v === 'roj') equity(); if (v === 'rynek') { drawSyms(S.p); pickSym(cSel.sym); } } drawEvo(); drawLog(); ai.draw(); scalp.draw(); komp.draw(); pil.draw();
 }
 const openMarket = sym => { shut(); cSel.sym = sym; if (location.hash === '#rynek') pickSym(sym); else location.hash = 'rynek'; };
 const ai = mount({ $, S, put, row, num, sgn, usd, susd, pct, px, big, cls, esc, hhmm, dt, age, coin, cmd, toast, openMarket });
@@ -227,10 +237,14 @@ const swarm = new Swarm($('#swarm-bg'), $('#swarm'), {
   },
   onPick(h) { if (h.core) location.hash = 'narada'; else if (h.bee?.port) location.hash = 'kompas'; else if (h.bee) h.bee.pos?.desk ? openPos(h.bee.pos.key) : openAgent(h.bee.id); else { cSel.sym = h.node.sym; location.hash = 'rynek'; } },
 });
+const prices = (sym, tf, n) => fetch(`/api/${known(sym) ? 'candles' : 'hot'}?sym=${sym}&tf=${tf}&n=${n}`).then(r => r.json());
+const centrala = mountCentrala({ $, S, put, num, usd, susd, pct, cls, coin, esc, tr, age, when: dt, prices, theme, onPick: p => p.fund || p.desk ? openPos(p.key) : openAgent(p.id) }), pro = mountPro({ $, S, put, row, num, usd, susd, pct, px, big, cls, side, coin, theme });
+addEventListener('motyw', dress);
 
 document.addEventListener('click', async e => {
   const b = e.target.closest('button,[data-agent],tr[data-id]'); if (!b) return; const d = b.dataset;
-  if (d.agent) openAgent(d.agent); else if (d.pos) openPos(d.pos); else if (d.close) cmd({ cmd: 'close', key: d.close }, 'Pozycja zamknięta'); else if ('x' in d) shut();
+  if (d.motyw) { setTheme(d.motyw); if (S.drawer === 'ctl') drawCtl(); }
+  else if (d.agent) openAgent(d.agent); else if (d.pos) openPos(d.pos); else if (d.close) cmd({ cmd: 'close', key: d.close }, 'Pozycja zamknięta'); else if ('x' in d) shut();
   else if (d.stake) cmd({ cmd: 'stake', value: d.stake }, 'Stawki zmienione'); else if (d.mode) cmd({ cmd: 'mode', value: d.mode }, 'Tryb zmieniony');
   else if (d.profile) cmd({ cmd: 'profile', value: d.profile }, 'Profil zmieniony'); else if (d.sym) pickSym(d.sym); else if (d.tf) { cSel.tf = d.tf; drawSyms(S.p); candles(); }
   else if (d.af) { aF = d.af; drawAgents(); } else if (d.jf) { jF = d.jf; drawLog(); }
@@ -248,13 +262,13 @@ const es = new EventSource('/api/stream'), on = (n, f) => es.addEventListener(n,
 on('hello', h => { S.meta = h.meta; S.log = h.log; S.trades = h.trades; swarm.markets(h.meta.markets); route(); });
 on('slowa', setWords);
 on('state', s => { S.down = false; const first = !S.st?.ready && s.ready; S.st = s; drawState(); if (first) route(); });
-on('tick', d => { S.p = d.p; swarm.tick(d); scalp.lanes(); if (S.view === 'rynek') { drawSyms(d.p); if (d.p[cSel.sym]) liveBar(d.p[cSel.sym][0]); drawBook(d.b); } });
+on('tick', d => { S.p = d.p; swarm.tick(d); centrala.tick(d); scalp.lanes(); if (S.view === 'rynek') { drawSyms(d.p); if (d.p[cSel.sym]) liveBar(d.p[cSel.sym][0]); drawBook(d.b); } });
 for (const k in ai.events) on(k, ai.events[k]);
 for (const k in scalp.events) on(k, scalp.events[k]);
 for (const k in komp.events) on(k, komp.events[k]);
 for (const k in pil.events) on(k, pil.events[k]);
 on('evo', e => { S.evo = e; drawEvo(); });
-on('journal', e => { S.log.push(e); if (S.log.length > 400) S.log.shift(); drawLog(); if (e.kind === 'wejscie') beep(e.dir > 0 ? 620 : 410); if (e.kind === 'wyjscie') { beep(e.net > 0 ? 780 : 300); if (e.net > 0) setTimeout(() => beep(1040), 90); } });
+on('journal', e => { S.log.push(e); if (S.log.length > 400) S.log.shift(); drawLog(); centrala.event(e); if (e.kind === 'wejscie') beep(e.dir > 0 ? 620 : 410); if (e.kind === 'wyjscie') { beep(e.net > 0 ? 780 : 300); if (e.net > 0) setTimeout(() => beep(1040), 90); } });
 on('trade', t => { S.trades.push(t); marks(); drawLog(); });
 on('entry', () => marks());
 es.onerror = () => { S.down = true; $('#net').textContent = 'Silnik nie odpowiada'; $('#net').classList.remove('up'); };
