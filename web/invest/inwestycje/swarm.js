@@ -5,15 +5,16 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const rgba = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
 const TAU = Math.PI * 2;
 // Oszczędne rysowanie: tło (rynki, nici, licznik) odświeża się raz na sekundę, a płynnie ruszają się tylko roboty i fale.
-// Klatki na sekundę: pod myszką, zwykle, a po trzech minutach bez ruchu myszki w tle.
-const FPS = { hover: 20, calm: 12, idle: 3 }, IDLE = 180_000, BACK = 1000;
+// Na komputerze z botem mapa jest celowo oszczędna: bez myszki stoi i odświeża się raz na sekundę, a pod myszką ożywa.
+// Na stronie publicznej bogatszą, płynną wersję dokłada podglad/roj-strona.js.
+const FPS = { hover: 12, calm: 1 }, BACK = 1000;
 const disc = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, TAU); };
 
 export class Swarm {
   constructor(bg, fg, { onHover, onPick, fmt }) {
     Object.assign(this, { bg, fg, onHover, onPick, fmt }); this.b = bg.getContext('2d'); this.f = fg.getContext('2d');
     this.dress = () => { this.look = theme() === 'domyslny'; this.C = { up: css('--up'), down: css('--down'), honey: css('--honey'), ai: css('--ai'), hunt: css('--hunt'), upt: css('--upt'), downt: css('--downt'), ink: css('--ink'), dim: css('--dim'), bg: css('--bg'), panel: css('--panel'), line: css('--line') }; }; this.dress();
-    this.nodes = {}; this.bees = new Map(); this.waves = []; this.eq = 1e4; this.start = 1e4; this.shown = 1e4; this.mouse = null; this.on = true; this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.nodes = {}; this.bees = new Map(); this.waves = []; this.eq = 1e4; this.start = 1e4; this.shown = 1e4; this.mouse = null; this.on = true; this.still = matchMedia('(prefers-reduced-motion: reduce)').matches; this.eco = !document.querySelector('#zdalny');
     addEventListener('motyw', () => { this.dress(); this.waves = []; if (this.look) this.size(); });
     new ResizeObserver(() => this.size()).observe(bg.parentElement);
     fg.addEventListener('pointermove', e => { const r = fg.getBoundingClientRect(); this.mouse = [e.clientX - r.left, e.clientY - r.top]; });
@@ -22,7 +23,9 @@ export class Swarm {
     this.seen = performance.now(); const wake = () => { this.seen = performance.now(); }; for (const e of ['pointermove', 'pointerdown', 'keydown']) addEventListener(e, wake, { passive: true });
     const loop = t => { if (this.on && !document.hidden && this.w) this.frame(t); setTimeout(() => requestAnimationFrame(loop), 1000 / this.rate()); }; requestAnimationFrame(loop);
   }
-  rate() { return this.still || !this.on || !this.look || document.hidden ? 1 : this.mouse ? FPS.hover : performance.now() - this.seen > IDLE ? FPS.idle : FPS.calm; }
+  rate() { return this.still || !this.on || !this.look || document.hidden ? 1 : this.mouse ? FPS.hover : FPS.calm; }
+  // Spokojna klatka: nic się nie kręci, zmieniają się tylko liczby i miejsca robotów
+  get calm() { return this.still || this.eco && !this.mouse; }
   size() {
     const p = this.bg.parentElement, w = p.clientWidth, h = p.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w || !h) return;
     this.w = w; this.h = h; this.d = d; this.pics = new Map(); this.bt = 0; for (const c of [this.bg, this.fg]) { c.width = w * d; c.height = h * d; } this.b.setTransform(d, 0, 0, d, 0, 0); this.f.setTransform(d, 0, 0, d, 0, 0); this.place();
@@ -66,20 +69,20 @@ export class Swarm {
   }
   frame(t) {
     if (!this.N || !this.R || !this.look) return;
-    const { f, w, h, cx, cy, R } = this, dt = Math.min(0.4, (t - (this.pt || t)) / 1000); this.pt = t;
-    if (this.still || !this.bt || t - this.bt >= BACK) { this.bt = t; this.back(); }
+    const { f, w, h, cx, cy, R, calm } = this, dt = Math.min(0.4, (t - (this.pt || t)) / 1000); this.pt = t;
+    if (this.still || !this.bt || t - this.bt >= BACK - 60) { this.bt = t; this.back(); }
     f.clearRect(0, 0, w, h);
     // fale transakcji
     this.waves = this.waves.filter(v => (v.t += dt / (v.liq ? 1.5 : 1.1)) < 1);
-    if (!this.still) for (const v of this.waves) { const e = 1 - (1 - v.t) ** 3; disc(f, v.x, v.y, v.r0 + e * (18 + 95 * v.k)); if (v.liq) { f.fillStyle = rgba(v.c, 0.28 * (1 - v.t)); f.fill(); } f.strokeStyle = rgba(v.c, (1 - v.t) * (0.3 + 0.6 * v.k)); f.lineWidth = v.liq ? 4 : 1 + 2.5 * v.k; f.stroke(); }
+    if (!calm) for (const v of this.waves) { const e = 1 - (1 - v.t) ** 3; disc(f, v.x, v.y, v.r0 + e * (18 + 95 * v.k)); if (v.liq) { f.fillStyle = rgba(v.c, 0.28 * (1 - v.t)); f.fill(); } f.strokeStyle = rgba(v.c, (1 - v.t) * (0.3 + 0.6 * v.k)); f.lineWidth = v.liq ? 4 : 1 + 2.5 * v.k; f.stroke(); }
     this.queen(t);
     // roboty
     const hov = this.hit();
     for (const e of this.bees.values()) {
       const n = e.node && this.nodes[e.node]; let tx, ty; if (!Number.isFinite(e.x + e.y)) { e.x = cx; e.y = cy; }
-      if (n) { e.a += dt * e.dir * (0.75 + 0.5 * e.sp); const r = n.r + 14 + e.or * (this.N > 12 ? 14 : 24); tx = n.x + r * Math.cos(e.a); ty = n.y + r * Math.sin(e.a); }
-      else { e.a += dt * 0.22 * e.sp * (e.or > 0.5 ? 1 : -1); const r = R * 1.28 + e.or * R * 0.55 + 7 * Math.sin(t / 900 + e.ph); tx = cx + r * Math.cos(e.a); ty = cy + r * Math.sin(e.a) * 0.92; }
-      const k = this.still ? 1 : 1 - Math.exp(-dt * 2.6), ox = e.x, oy = e.y; e.x += (tx - e.x) * k; e.y += (ty - e.y) * k;
+      if (n) { if (!calm) e.a += dt * e.dir * (0.75 + 0.5 * e.sp); const r = n.r + 14 + e.or * (this.N > 12 ? 14 : 24); tx = n.x + r * Math.cos(e.a); ty = n.y + r * Math.sin(e.a); }
+      else { if (!calm) e.a += dt * 0.22 * e.sp * (e.or > 0.5 ? 1 : -1); const r = R * 1.28 + e.or * R * 0.55 + (calm ? 0 : 7 * Math.sin(t / 900 + e.ph)); tx = cx + r * Math.cos(e.a); ty = cy + r * Math.sin(e.a) * 0.92; }
+      const k = calm ? 1 : 1 - Math.exp(-dt * 2.6), ox = e.x, oy = e.y; e.x += (tx - e.x) * k; e.y += (ty - e.y) * k;
       this.bot(e, t, hov?.bee === e, e.x - ox, e.y - oy);
     }
     this.fg.style.cursor = hov ? 'pointer' : ''; if (this.mouse) this.onHover(hov, this.mouse);
@@ -107,7 +110,7 @@ export class Swarm {
   bot(e, t, hot, vx, vy) {
     const C = this.C, f = this.f, s = (e.fund ? 9.5 + (e.pos ? Math.min(6, 11 * e.fund / Math.max(1, this.eq)) : e.port ? 4 : 0) : 7.5) * (hot ? 1.35 : 1), v = Math.hypot(vx, vy), p = (t / 1000 + e.ph * 2) % (3.2 + e.or * 3);
     const res = e.pos ? (e.fund ? e.pnl : e.sPnl) : 0;
-    const way = v > 0.05 ? Math.round(Math.atan2(vy, vx) / (TAU / 8)) : null, pic = this.pic(Math.round(s), EAR[e.id] || C.honey, e.dir > 0 ? '#5fe3c8' : e.dir < 0 ? '#ff8093' : '#eaf6ff', res > 0 ? 1 : res < 0 ? -1 : 0, way, this.still || p > 0.16 ? 1 : 0.1, !e.fund), z = pic.width / this.d;
+    const way = v > 0.05 ? Math.round(Math.atan2(vy, vx) / (TAU / 8)) : null, pic = this.pic(Math.round(s), EAR[e.id] || C.honey, e.dir > 0 ? '#5fe3c8' : e.dir < 0 ? '#ff8093' : '#eaf6ff', res > 0 ? 1 : res < 0 ? -1 : 0, way, this.calm || p > 0.16 ? 1 : 0.1, !e.fund), z = pic.width / this.d;
     f.drawImage(pic, e.x - z / 2, e.y - z / 2, z, z);
     if (hot) { f.strokeStyle = C.ink; f.lineWidth = 1.5; disc(f, e.x, e.y, s * 1.75); f.stroke(); }
   }
@@ -126,8 +129,8 @@ export class Swarm {
     f.textAlign = 'center'; f.fillStyle = C.ink; f.font = `500 ${Math.round(R * 0.24)}px Spline`; f.fillText(this.fmt.usd0(this.shown), cx, cy + R * 0.44); f.fillStyle = this.eq >= this.start ? C.upt : C.downt; f.font = `500 ${Math.max(12, Math.round(R * 0.15))}px Spline`; f.fillText(this.fmt.pct(this.eq / this.start - 1, 2), cx, cy + R * 0.66);
   }
   queen(t) {
-    const { f, C, cx, cy, R } = this, T = this.still ? 0 : t / 1000;
+    const { f, C, cx, cy, R } = this, T = this.calm ? 0 : t / 1000;
     const m = this.mouse, d = m ? Math.hypot(m[0] - cx, m[1] - cy) || 1 : 1, look = m ? [(m[0] - cx) / d, (m[1] - cy) / d] : [Math.sin(T * 0.5), Math.sin(T * 0.31) * 0.6], p = T % 4.6;
-    robot(f, cx, cy - R * 0.2 + 2.5 * Math.sin(T * 1.3), R * 0.36, { ear: C.ai, eye: '#d9ccff', look, blink: this.still || p > 0.16 ? 1 : 0.1, crown: true, tilt: 0.03 * Math.sin(T * 0.8) });
+    robot(f, cx, cy - R * 0.2 + 2.5 * Math.sin(T * 1.3), R * 0.36, { ear: C.ai, eye: '#d9ccff', look, blink: this.calm || p > 0.16 ? 1 : 0.1, crown: true, tilt: 0.03 * Math.sin(T * 0.8) });
   }
 }

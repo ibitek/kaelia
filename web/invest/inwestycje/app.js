@@ -245,6 +245,8 @@ const swarm = new Swarm($('#swarm-bg'), $('#swarm'), {
 });
 const prices = (sym, tf, n) => fetch(`/api/${known(sym) ? 'candles' : 'hot'}?sym=${sym}&tf=${tf}&n=${n}`).then(r => r.json());
 const centrala = mountCentrala({ $, S, put, num, usd, susd, pct, cls, coin, esc, tr, age, when: dt, prices, theme, onPick: p => p.fund || p.desk ? openPos(p.key) : openAgent(p.id) }), pro = mountPro({ $, S, put, row, num, usd, susd, pct, px, big, cls, side, coin, theme });
+// Na stronie publicznej mapa dostaje licznik, ruch na niciach i podpisy. Na komputerze z botem ten plik nie jest nawet pobierany.
+let rich = null; if (document.querySelector('#zdalny')) import('./roj-strona.js').then(m => { rich = m.enrich(swarm, { S, coin, stage: $('.stage') }); window.__roj = rich; }).catch(() => {});
 addEventListener('motyw', dress);
 
 document.addEventListener('click', async e => {
@@ -283,7 +285,7 @@ for (const k in pil.events) on(k, pil.events[k]);
 for (const k in guide.events) on(k, guide.events[k]);
 on('evo', e => { S.evo = e; drawEvo(); });
 on('journal', e => { S.log.push(e); if (S.log.length > 400) S.log.shift(); drawLog(); centrala.event(e); if (e.kind === 'wejscie') beep(e.dir > 0 ? 620 : 410); if (e.kind === 'wyjscie') { beep(e.net > 0 ? 780 : 300); if (e.net > 0) setTimeout(() => beep(1040), 90); } });
-on('trade', t => { S.trades.push(t); marks(); drawLog(); });
-on('entry', () => marks());
+on('trade', t => { S.trades.push(t); marks(); drawLog(); rich?.trade(t); });
+on('entry', d => { marks(); rich?.entry(d); });
 es.onerror = () => { S.down = true; $('#net').textContent = 'Silnik nie odpowiada'; $('#net').classList.remove('up'); };
 setInterval(() => { if (S.view === 'roj' && S.st?.ready) equity(); }, 60_000);
