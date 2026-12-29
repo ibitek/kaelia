@@ -1,4 +1,5 @@
-import { face } from './robots.js';
+import { face, kaelia } from './robots.js';
+import { theme } from './motyw.js';
 // Ekrany zespołu AI, radaru, wiadomości i kosztów oraz czat. Pomocnicze funkcje dostaje z app.js.
 export function mount({ $, S, put, row, num, sgn, usd, susd, pct, px, big, cls, esc, hhmm, dt, age, coin, cmd, toast, openMarket }) {
   const post = async (url, o) => { const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }), j = await r.json(); if (!r.ok) throw new Error(j.error); return j; };
@@ -9,16 +10,26 @@ export function mount({ $, S, put, row, num, sgn, usd, susd, pct, px, big, cls, 
   // ---------- czat ----------
   let live = '', acts = [], thinking = false, open = !!document.querySelector('#zdalny') && new URLSearchParams(location.search).has('czat') || localStorage.getItem('roj-chat') !== '0' && innerWidth > 1180; S.chat = [];
   const actsHtml = a => a?.length ? `<ul class="acts-done">${a.map(x => `<li class="${x.ok ? 'ok' : 'no'}">${esc(x.text)}</li>`).join('')}</ul>` : '';
-  const bubble = m => `<li class="msg ${m.who === 'szef' ? 'szef' : 'bot'}"><div class="b">${para(m.text)}</div>${actsHtml(m.acts)}${m.links?.length ? `<p class="src">Źródła: ${m.links.map(link).join(', ')}</p>` : ''}<time>${hhmm(m.t).slice(0, 5)}${m.usd ? ', koszt ' + usdc(m.usd) : ''}${m.plain ? ', bez AI' : ''}</time></li>`;
+  const bubble = m => `<li class="msg ${m.who === 'szef' ? 'szef' : 'bot'}">${m.who === 'szef' ? '' : `<span class="mini">${kaelia(26)}</span>`}<div class="b">${para(m.text)}</div>${actsHtml(m.acts)}${m.links?.length ? `<p class="src">Źródła: ${m.links.map(link).join(', ')}</p>` : ''}<time>${hhmm(m.t).slice(0, 5)}${m.usd ? ', koszt ' + usdc(m.usd) : ''}${m.plain ? ', bez AI' : ''}</time></li>`;
+  // Czat wyrasta kołem z przycisku i tak samo się w nim chowa. Krótko, więc karta graficzna tego nie odczuje.
+  let fold = null;
+  function reveal() {
+    const el = $('#chat'), was = reveal.was; if (was === open) return; reveal.was = open; fold?.cancel(); fold = null; const fast = was === undefined || theme() === 'pro' || !el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (open) el.hidden = false; if (fast) { el.hidden = !open; return; }
+    const b = $('#chatbtn').getBoundingClientRect(), p = el.getBoundingClientRect(), x = Math.max(0, Math.min(p.width, b.left + b.width / 2 - p.left)), y = Math.max(0, b.top + b.height / 2 - p.top), at = r => ({ clipPath: `circle(${r}px at ${x}px ${y}px)` }), R = Math.hypot(Math.max(x, p.width - x), p.height);
+    el.classList.toggle('otwiera', open); clearTimeout(reveal.t); if (open) { reveal.t = setTimeout(() => el.classList.remove('otwiera'), 1100); el.animate([at(0), at(R)], { duration: 460, easing: 'cubic-bezier(.3,.7,.2,1)' }); return; }
+    fold = el.animate([at(R), at(0)], { duration: 260, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }); const mine = fold; fold.onfinish = () => { if (fold !== mine) return; el.hidden = true; fold.cancel(); fold = null; };
+  }
   function drawChat() {
-    document.body.classList.toggle('chat-on', open); $('#chat').hidden = !open; $('#chatbtn').classList.toggle('on', open); $('#chatbtn').setAttribute('aria-expanded', open); if (open !== drawChat.was) { drawChat.was = open; dispatchEvent(new Event('kaelia-czat')); } if (!open || $('#cpane').hidden) return;
+    document.body.classList.toggle('chat-on', open); reveal(); $('#chatbtn').classList.toggle('on', open); $('#chatbtn').setAttribute('aria-expanded', open); if (open !== drawChat.was) { drawChat.was = open; dispatchEvent(new Event('kaelia-czat')); } if (!open || $('#cpane').hidden) return;
     const el = $('#chatlog'), stick = nearEnd(el) || !drawChat.done; drawChat.done = true;
-    put(el, S.chat.map(bubble).join('') + (thinking ? `<li class="msg bot live">${live ? `<div class="b">${para(live)}</div>` : ''}${actsHtml(acts)}${live ? '' : '<div class="b dots"><i></i><i></i><i></i></div>'}</li>` : '') || '<li class="empty">Zapytaj, co się dzieje, podsuń pomysł albo wydaj polecenie.</li>');
+    put(el, S.chat.map(bubble).join('') + (thinking ? `<li class="msg bot live"><span class="mini">${kaelia(26)}</span>${live ? `<div class="b">${para(live)}</div>` : ''}${actsHtml(acts)}${live ? '' : '<div class="b dots"><i></i><i></i><i></i></div>'}</li>` : '') || `<li class="powitanie">${kaelia(104)}<h3>Co mam zrobić?</h3><p>Zapytaj, co się dzieje, podsuń pomysł albo wydaj polecenie.</p></li>`);
     if (stick) el.scrollTop = el.scrollHeight;
     put('#chathint', S.ai && S.ai.state !== 'gotowy' ? 'AI jeszcze śpi. Działają proste polecenia, na przykład „stan” albo „long SOL 10%”.' : S.ai && !S.ai.on ? 'Zespół AI jest wyłączony, działają proste polecenia.' : '');
     put('#chips', S.chat.length > 3 ? '' : ['Dlaczego konto się zmienia?', 'Skąd ostatnia transakcja?', 'Ile zjadają koszty?', 'Co pokazuje radar?'].map(t => `<button data-ask="${t}">${t}</button>`).join(''));
   }
   async function say(t) { t = t.trim(); if (!t || thinking) return; thinking = true; live = ''; acts = []; drawChat(); $('#chatlog').scrollTop = 1e9; try { await post('/api/chat', { text: t }); } catch (e) { thinking = false; toast(e.message); drawChat(); } }
+  addEventListener('kaelia-polecenia', () => { drawChat.done = false; drawChat(); $('#chatin').focus(); });
   $('#chatform').addEventListener('submit', e => { e.preventDefault(); const i = $('#chatin'); if (thinking) return; const t = i.value; i.value = ''; say(t); });
   $('#chatin').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#chatform').requestSubmit(); } });
 

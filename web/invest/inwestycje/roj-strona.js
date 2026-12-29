@@ -9,21 +9,28 @@ export const left = ms => { const s = Math.max(0, Math.floor(ms / 1000)), p = x 
 // Licznik jak w samochodzie: wyższa cyfra rusza dopiero wtedy, gdy niższa przechodzi z 9 na 0
 export function wheels(v, n) { const out = []; let x = Math.max(0, v), roll = x - Math.floor(x); x = Math.floor(x); for (let i = 0; i < n; i++) { const d = x % 10; out.unshift([d, roll]); roll = d === 9 ? roll : 0; x = Math.floor(x / 10); } return out; }
 
+// Droga licznika do nowej kwoty. Konto ma ułamki centa, a licznik musi stanąć na pełnym cencie, bo inaczej ostatnia cyfra wisi w pół obrotu.
+export function travel(ms = 800) {
+  let from = 0, to = null, t0 = 0, at = 0;
+  return (eq, t) => { const aim = Math.round(eq * 100) / 100; if (to === null) { from = at = aim * 0.985; to = aim; t0 = t; } else if (aim !== to) { from = at; to = aim; t0 = t; } const q = Math.min(1, Math.max(0, (t - t0) / ms)); return at = q >= 1 ? to : from + (to - from) * (1 - (1 - q) ** 3); };
+}
+
 export function enrich(s, { S, coin, stage }) {
   if (s.still) return null; // kto prosi system o mniej ruchu, widzi spokojną wersję
   const base = { frame: s.frame.bind(s), back: s.back.bind(s), queen: s.queen.bind(s), place: s.place.bind(s), hit: s.hit.bind(s), state: s.state.bind(s), tick: s.tick.bind(s) }, small = matchMedia('(max-width:1180px)');
-  let cap = small.matches ? 30 : 60, cost = 4, bad = 0, seen = true, last = 0, shown = 0, lvl = 0, goal = 0, pops = [], sent = 0, bursts = [], held = [], at = 0, since = 0, pick = null;
+  const ride = travel(); let cap = small.matches ? 30 : 60, cost = 4, bad = 0, seen = true, last = 0, shown = 0, lvl = 0, goal = 0, pops = [], sent = 0, bursts = [], held = [], at = 0, since = 0, pick = null;
   new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; }).observe(stage);
   s.rate = () => !s.on || !s.look || document.hidden || !seen ? 1 : performance.now() - s.seen > 600_000 ? 15 : cap >= 60 ? 250 : cap >= 30 ? 45 : 18;
 
   let lite = null;
   // Na dużym ekranie mapa kończy się wyżej, żeby ramka w rogu nie zasłaniała monet
-  s.place = () => { const h = s.h; if (!small.matches && h > 700) s.h = h - 104; try { base.place(); } finally { s.h = h; } lite = null; if (tight()) lighten(); };
+  const lay = () => { const h = s.h; if (!small.matches && h > 640) s.h = h - (s.w < 700 ? 128 : 104); try { base.place(); } finally { s.h = h; } };
+  s.place = () => { lay(); lite = null; if (tight()) lighten(); };
   // Telefon: tylko 14 monet z największymi pieniędzmi i po dwa roboty przy każdej, żeby dało się coś przeczytać
   const tight = () => s.w < 620;
   function lighten() {
     const L = held.slice(0, 14).map(h => h.n); if (L.length < 4) { lite = null; return; } const nodes = Object.fromEntries(L.map(n => [n.sym, n])), k = Object.keys(nodes).sort().join();
-    if (lite?.k !== k || lite.w !== s.w || lite.h !== s.h) { const all = s.nodes, N = s.N, i = L.map(n => n.i); L.forEach((n, j) => { n.i = j; }); s.nodes = nodes; s.N = L.length; try { base.place(); s.R = Math.max(s.R, Math.min(56, s.w * 0.15)); } finally { L.forEach((n, j) => { n.i = i[j]; }); s.nodes = all; s.N = N; } }
+    if (lite?.k !== k || lite.w !== s.w || lite.h !== s.h) { const all = s.nodes, N = s.N, i = L.map(n => n.i); L.forEach((n, j) => { n.i = j; }); s.nodes = nodes; s.N = L.length; try { lay(); s.R = Math.max(s.R, Math.min(56, s.w * 0.15)); } finally { L.forEach((n, j) => { n.i = i[j]; }); s.nodes = all; s.N = N; } }
     const n = {}, bees = new Map(); for (const [key, b] of [...s.bees].sort((a, b) => (b[1].fund || 0) - (a[1].fund || 0))) { if (b.node ? !nodes[b.node] : !b.port && !b.fund) continue; const x = b.node || 'dom'; if ((n[x] = (n[x] || 0) + 1) <= (b.node ? 2 : 6)) bees.set(key, b); } lite = { k, w: s.w, h: s.h, nodes, bees };
   }
   const thin = f => (...a) => { if (!tight() || !lite) return f(...a); const { nodes, bees, N } = s; s.nodes = lite.nodes; s.bees = lite.bees; s.N = Object.keys(lite.nodes).length; try { return f(...a); } finally { s.nodes = nodes; s.bees = bees; s.N = N; } };
@@ -66,7 +73,7 @@ export function enrich(s, { S, coin, stage }) {
   }
   function dial(t, dt) {
     const { f, C, cx, cy, R } = s, a0 = -Math.PI / 2, now = Date.now(), want = Math.max(0.02, Math.min(1, 0.5 + (s.eq / s.start - 1) * 2.5));
-    if (!shown) { shown = s.eq * 0.985; lvl = 0; } const e = 1 - Math.exp(-dt * 2.4); shown += (s.eq - shown) * e; if (Math.abs(s.eq - shown) < 0.004) shown = s.eq; lvl += (want - lvl) * e; s.shown = shown;
+    shown = ride(s.eq, t); lvl += (want - lvl) * (1 - Math.exp(-dt * 2.4)); s.shown = shown;
     // przemiatanie: Królowa ogląda rynki po kolei
     if (cap >= 60) { const g = f.createConicGradient(t / 2600 % TAU, cx, cy); g.addColorStop(0, rgba(C.ai, 0)); g.addColorStop(0.86, rgba(C.ai, 0)); g.addColorStop(1, rgba(C.ai, 0.09)); f.fillStyle = g; f.beginPath(); f.arc(cx, cy, Math.min(s.w, s.h) * 0.52, 0, TAU); f.arc(cx, cy, R * 1.3, 0, TAU, true); f.fill(); }
     // obracające się pierścienie i skala
@@ -81,7 +88,7 @@ export function enrich(s, { S, coin, stage }) {
     return N - now;
   }
   function counter(rest) {
-    const { f, C, cx, cy, R } = s, whole = Math.max(4, String(Math.floor(Math.max(shown, s.eq))).length), W = wheels(shown * 100, whole + 2), fs = Math.round(R * (R < 80 ? 0.24 : 0.205)), cents = R >= 80, seq = [];
+    const { f, C, cx, cy, R } = s, whole = Math.max(4, String(Math.floor(Math.max(shown, s.eq))).length), W = wheels(Math.round(shown * 1e6) / 1e4, whole + 2), fs = Math.round(R * (R < 80 ? 0.24 : 0.205)), cents = R >= 80, seq = [];
     if (EN) seq.push('$'); for (let i = 0; i < whole; i++) { if (i && (whole - i) % 3 === 0) seq.push(EN ? ',' : ' '); seq.push(W[i]); } if (cents) seq.push(EN ? '.' : ',', W[whole], W[whole + 1]); if (!EN) seq.push(' ', '$');
     f.font = `500 ${fs}px ${MONO}`; f.textAlign = 'center'; const cw = f.measureText('0').width, wide = c => c === '.' || c === ',' ? cw * 0.55 : c === ' ' ? cw * 0.4 : cw, total = seq.reduce((a, c) => a + wide(c), 0), y = cy + R * 0.44, hh = fs * 1.16; let x = cx - total / 2;
     f.save(); f.beginPath(); f.rect(cx - total / 2 - 2, y - fs * 0.86, total + 4, fs * 1.1); f.clip(); f.fillStyle = C.ink;
@@ -104,7 +111,7 @@ export function enrich(s, { S, coin, stage }) {
     for (const n of Object.values(s.nodes)) if (n.fl && n.r) { const q = (now - n.fl.t) / 700; if (q >= 1) { n.fl = null; continue; } f.beginPath(); f.arc(n.x, n.y, n.r - 1, 0, TAU); f.fillStyle = rgba(n.fl.up ? C.up : C.down, 0.3 * n.fl.k * (1 - q)); f.fill(); }
     if (pick && pick.n.r) { const { n } = pick, q = Math.min(1, (now - since) / 450), r = n.r + 34 + 26 * (1 - q) ** 2, a = t / 1500; f.lineWidth = 2; f.strokeStyle = rgba(C.ink, 0.8 * q); for (let i = 0; i < 4; i++) { f.beginPath(); f.arc(n.x, n.y, r, a + i * TAU / 4, a + i * TAU / 4 + 0.55); f.stroke(); } }
     f.textAlign = 'center'; f.font = `500 ${slim ? 10 : 11.5}px ${MONO}`;
-    for (const h of held) { const { n } = h; if (!n.r || slim && !s.nodes[n.sym]) continue; const a = slim ? '' : (h.dir > 0 ? '▲ ' : '▼ ') + money(h.g) + '  ', b = money(h.pnl, 2, true), wa = a ? f.measureText(a).width : 0, wb = f.measureText(b).width, W = wa + wb + 14, x = Math.min(w - W / 2 - 4, Math.max(W / 2 + 4, n.x)), y = Math.min(s.h - 14, n.y + n.r + (slim ? 15 : 20)), on = pick?.n === n; f.beginPath(); f.roundRect(x - W / 2, y - 10, W, 19, 4); f.fillStyle = rgba(C.panel, 0.93); f.fill(); f.lineWidth = 1; f.strokeStyle = on ? rgba(C.ink, 0.7) : rgba(h.dir > 0 ? C.up : C.down, 0.45); f.stroke(); f.textAlign = 'left'; f.fillStyle = C.ink; if (a) f.fillText(a, x - W / 2 + 7, y + 4); f.fillStyle = h.pnl >= 0 ? C.upt : C.downt; f.fillText(b, x - W / 2 + 7 + wa, y + 4); f.textAlign = 'center'; }
+    for (const h of held) { const { n } = h; if (!n.r || slim && !s.nodes[n.sym]) continue; const a = slim ? '' : (h.dir > 0 ? '▲ ' : '▼ ') + money(h.g) + '  ', b = money(n.sp = n.sp == null || Math.abs(h.pnl - n.sp) < 0.005 ? h.pnl : n.sp + (h.pnl - n.sp) * (1 - Math.exp(-dt * 5)), 2, true), wa = a ? f.measureText(a).width : 0, wb = f.measureText(b).width, W = wa + wb + 14, x = Math.min(w - W / 2 - 4, Math.max(W / 2 + 4, n.x)), y = Math.min(s.h - 14, n.y + n.r + (slim ? 15 : 20)), on = pick?.n === n; f.beginPath(); f.roundRect(x - W / 2, y - 10, W, 19, 4); f.fillStyle = rgba(C.panel, 0.93); f.fill(); f.lineWidth = 1; f.strokeStyle = on ? rgba(C.ink, 0.7) : rgba(h.dir > 0 ? C.up : C.down, 0.45); f.stroke(); f.textAlign = 'left'; f.fillStyle = C.ink; if (a) f.fillText(a, x - W / 2 + 7, y + 4); f.fillStyle = h.pnl >= 0 ? C.upt : C.downt; f.fillText(b, x - W / 2 + 7 + wa, y + 4); f.textAlign = 'center'; }
     changes(dt); bursts = bursts.filter(b => (b.t += dt / 1.3) < 1); for (const b of bursts) { const q = 1 - (1 - Math.min(1, b.t * 1.5)) ** 3, u = b.out ? q : 1 - q, x = cx + (b.n.x - cx) * u, y = cy + (b.n.y - cy) * u, r = 5 + 26 * Math.max(0, b.t - 0.55); f.beginPath(); f.arc(x, y, r, 0, TAU); f.fillStyle = rgba(b.c, 0.85 * (1 - b.t)); f.fill(); if (b.txt) { f.fillStyle = b.c; f.globalAlpha = 1 - b.t; f.font = `500 13px ${MONO}`; f.fillText(b.txt, b.n.x, b.n.y - b.n.r - 22 - 16 * b.t); f.globalAlpha = 1; } }
   }
   const draw = thin(t => { base.frame(t); over(t, s.gdt || 0); });

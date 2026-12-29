@@ -46,3 +46,5 @@ html[data-motyw=pro]{color-scheme:light;--s1:#257de0;--s2:#f47230;--s3:#00b894;-
 @media(max-width:1340px){.status .inplay{display:none}}
 @media(max-width:1180px){.status .inplay{display:inline}.themes{min-height:32px}[data-motyw=pro] .roj .stage{height:auto;overflow:visible;order:0}[data-motyw=pro] nav a{padding:8px 10px}}
 @media(max-width:620px){.acts{flex-wrap:wrap}.themes button{flex:1}.acts .themes{flex:1}}
+/* Czat: w mrocznym korona i nauszniki bez złota, w profesjonalnym bez ruchu i poświaty */
+[data-motyw=mroczny] .chat .face{display:block!important;filter:grayscale(1)}[data-motyw=pro] .chat :is(.twarz,.mini) .face{display:block!important}[data-motyw=pro] .powitanie{background:none}[data-motyw=pro] .chathead{background:var(--panel)}[data-motyw=pro] .talkbox .msg{animation:none}
