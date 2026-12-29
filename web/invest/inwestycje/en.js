@@ -311,8 +311,6 @@ Największa pozycja => Largest position
 Gra przeciw sobie => Playing against itself
 nie ma takich pozycji => no such positions
 Rynki do wycofania => Markets being delisted
-{}. Bot tam nie wchodzi => {}. The bot stays out
-{} # {}. Bot tam nie wchodzi => {} {2} #. The bot stays out
 Prowizje dzisiaj => Fees today
 # $ z limitu # $ => # $ of the # $ limit
 Najbliższe zmiany układu: raty o #:#, pozostałe portfele o #:#. => Next layout changes: steps at #:#, other portfolios at #:#.
@@ -2084,8 +2082,9 @@ Ubyło # $, czyli #% konta. Najwięcej zabrały {}. To nietypowo dużo: # razy w
 Przybyło # $, czyli #% konta. Najwięcej dały {}. To nietypowo dużo: # razy więcej niż zwykłe wahanie w tym czasie. => Up # $, or #% of the account. The biggest winners: {}. This is unusually much: # times the normal swing for this period.
 spóźnia się: {} => late: {}
 {} jednocześnie na wzrost i na spadek, prowizja leci dwa razy => {} up and down at the same time, so the fee is paid twice
-{}. Mamy tam pozycje, zamkną się przed terminem => {}. We hold positions there; they will close before the date
 Scalping, {}: {} => Scalping, {}: {}
 brak świec dziennych => no daily candles
 Konto stoi w miejscu. => The account is standing still.
+Bot tam nie wchodzi => The bot stays out
+Mamy tam pozycje, zamkną się przed terminem => We hold positions there; they will close before the date
 `;

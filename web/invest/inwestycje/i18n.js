@@ -11,12 +11,14 @@ const rank = k => (k.startsWith('{}') ? 0 : 1000) + k.replaceAll('{}', '').lengt
 // 1 234,5 -> 1,234.5
 export function number(s) { if (/^[^,]*\.\d+$/.test(s) && !/[ \u00a0\u202f]/.test(s)) return s; if (/^[+−-]?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(s)) return s; let [a, b] = s.split(','); a = a.replace(/[ \u00a0\u202f]/g, '').replace(/\B(?=(\d{3})+$)/g, m => /[ \u00a0\u202f]/.test(s) ? ',' : m); return b === undefined ? a : a + '.' + b; }
 // kwoty: 5 $ -> $5, 2 mld $ -> $2B
+const MON = 'stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia', DATES = new RegExp(`^([^ ,.]+ \\d{1,2} (?:${MON})(?:, [^ ,.]+ \\d{1,2} (?:${MON}))*)(?:\\. (.+))?$`, 'su');
 const money = s => s.replace(/([+−-]?)(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|[\d.,]*\d)[ \u00a0](?:(mld|mln|tys\.)(?:[ \u00a0](\$))?|(\$))/g, (m, sg, n, u, d1, d2) => sg + (d1 || d2 ? '$' : '') + n + ({ mld: 'B', mln: 'M', 'tys.': 'K' }[u] || '')).replace(/([\d.])[ \u00a0]zł/g, '$1 PLN');
 const seen = new Map(); export const missing = new Set();
 function look(s) {
   const nums = []; const k = s.replace(RN, m => { nums.push(number(m)); return '#'; }); let v = D.get(k); if (v !== undefined) { let i = 0; return v.replace(/#(\d)|#/g, (m, n) => nums[n ? n - 1 : i++] ?? ''); }
   if (!/\p{L}{2}/u.test(k.replace(/mld|mln|tys\.|zł/g, ''))) return s.replace(RN, number);
   if (/^(wysokie|niskie) „/.test(s)) return s.replace(/(wysokie|niskie) „([^”]+)” z (\d+) dni(?: na tle (\d+) dni)?/g, (m, h, n, a, b) => `${h === 'niskie' ? 'low' : 'high'} "${tr(n)}" over ${a} days${b ? ` against ${b}` : ''}`).replaceAll(' i ', ' and '); // przepis z laboratorium
+  const dt = s.match(DATES); if (dt) return dt[1].replace(/(\d{1,2}) (\p{L}+)/gu, (m, d, x) => D.has(x) ? `${D.get(x)} ${d}` : m) + (dt[2] ? '. ' + tr(dt[2]) : ''); // „SKYAI 5 stycznia, HOME 7 stycznia. Mamy tam pozycje…”
   if (/^(?:Long|Short|Zamyka long|Zamyka short), gdy: .+\.$/.test(s)) return s.replace(/(Long|Short|Zamyka long|Zamyka short), gdy: (.+?)\.(?= (?:Long|Short|Zamyka)|$)/g, (m, h, c) => `${h.replace('Zamyka', 'Closes')} when: ${c.split(' oraz ').map(tr).join(' and ')}.`); // reguły strategii z klocków
   for (const [r, key, en] of P) { const m = r.exec(s); if (!m) continue; const g = m.slice(1), kinds = key.match(/\{\}|#/g), T = [], N = []; g.forEach((x, i) => kinds[i] === '#' ? N.push(number(x)) : T.push(tr(x))); let a = 0, b = 0; return en.replace(/\{(\d)?\}|#(\d)?/g, (m, t, n) => m[0] === '{' ? T[t ? t - 1 : a++] ?? '' : N[n ? n - 1 : b++] ?? ''); }
   return null;
