@@ -1,6 +1,7 @@
 // Ekran autopilota: pętla uczenia, kto dostaje pieniądze, dzisiejszy rachunek i wnioski
 import { DAY } from './i18n.js';
-export function mount({ $, S, put, row, num, usd, susd, cls, esc, hhmm, dd, cmd }) {
+export function mount({ $, S, put, row, num, usd, susd, cls, esc, hhmm, cmd }) {
+  const dm = t => new Date(t).toLocaleDateString(DAY, { day: 'numeric', month: 'short' });
   const share = m => m === 1 ? '<span class="tag on">pełna stawka</span>' : m > 0 ? '<span class="tag half">pół stawki</span>' : '<span class="tag">na sucho</span>';
   function goal() {
     const G = S.pilot?.goal, eq = S.st?.fund?.eq; if (S.view !== 'roj' || !G || !eq) return; const left = G.to - eq, w = Math.max(0, Math.min(100, 100 * (eq - G.from) / (G.to - G.from)));
@@ -42,8 +43,8 @@ export function mount({ $, S, put, row, num, usd, susd, cls, esc, hhmm, dd, cmd 
     if (t) { const by = Object.entries(t.by).sort((a, b) => b[1] - a[1]), name = k => P.rows.find(r => r.k === k)?.name || k;
       put('#ptoday', `<h2>Dzisiaj <span class="dim">od ${hhmm(t.at).slice(0, 5)}</span></h2><p class="big num ${cls(t.net)}">${susd(t.net)}</p><dl class="rows">${row('Ruch cen', susd(t.move), cls(t.move))}${row('Prowizje', usd(t.fees))}${row('Funding', susd(t.funding), cls(t.funding))}${by.map(([k, x]) => row(esc(name(k)), susd(x), cls(x))).join('')}</dl><div class="bar2" title="Dzienny limit prowizji"><i style="width:${Math.min(100, 100 * t.fees / P.cap).toFixed(1)}%"></i></div><p class="note">${!P.on ? 'Autopilot jest wyłączony, więc limitu prowizji nie ma.' : P.full ? 'Limit prowizji wyczerpany. Do północy UTC nowe wejścia tylko na sucho.' : `Prowizje dziś: ${usd(t.fees)} z limitu ${usd(P.cap, 0)}. Po limicie nowe wejścia idą na sucho.`}</p><label class="sw"><span>Autopilot włączony</span><input type="checkbox" data-pilot ${P.on ? 'checked' : ''}></label>`); }
     reason(P); machine(P); alarm(P.alarm); plan(P.plan);
-    put('#plearn', P.lessons.map(x => `<li><time>${dd(x.t)}, ${hhmm(x.t).slice(0, 5)}</time>${esc(x.text[0].toUpperCase() + x.text.slice(1))}</li>`).join('') || '<li class="empty">Pierwszy wniosek pojawi się, gdy któryś dział zbierze 12 zakładów albo skończy się dzień.</li>');
-    put('#pdays', P.days.length ? `<thead><tr><th>Dzień</th><th class="n">Wynik</th><th class="n">Ruch cen</th><th class="n">Prowizje</th><th class="n">Konto</th></tr></thead><tbody>${P.days.map(d => `<tr><td>${dd(d.day * 864e5)}</td><td class="n ${cls(d.net)}">${susd(d.net)}</td><td class="n ${cls(d.move)}">${susd(d.move)}</td><td class="n">${usd(d.fees)}</td><td class="n">${usd(d.eq, 0)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td class="w">Pierwszy wiersz pojawi się o północy UTC.</td></tr></tbody>');
+    put('#plearn', P.lessons.map(x => `<li><time>${dm(x.t)}, ${hhmm(x.t).slice(0, 5)}</time>${esc(x.text[0].toUpperCase() + x.text.slice(1))}</li>`).join('') || '<li class="empty">Pierwszy wniosek pojawi się, gdy któryś dział zbierze 12 zakładów albo skończy się dzień.</li>');
+    put('#pdays', P.days.length ? `<thead><tr><th>Dzień</th><th class="n">Wynik</th><th class="n">Ruch cen</th><th class="n">Prowizje</th><th class="n">Konto</th></tr></thead><tbody>${P.days.map(d => `<tr><td>${dm(d.day * 864e5)}</td><td class="n ${cls(d.net)}">${susd(d.net)}</td><td class="n ${cls(d.move)}">${susd(d.move)}</td><td class="n">${usd(d.fees)}</td><td class="n">${usd(d.eq, 0)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td class="w">Pierwszy wiersz pojawi się o północy UTC.</td></tr></tbody>');
   }
   document.addEventListener('change', e => { if ('pilot' in e.target.dataset) cmd({ cmd: 'pilot', on: e.target.checked }, 'Zapisane'); });
   return { draw, events: { pilot: p => { S.pilot = p; draw(); } } };

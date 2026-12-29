@@ -1,6 +1,7 @@
 // Ekran Kompasu (portfel na 30 monetach i nowe rynki) oraz panel Kuźni pomysłów
+import { DAY } from './i18n.js';
 export function mount({ $, S, put, row, num, usd, susd, pct, cls, esc, hhmm, dd, age, coin, toast }) {
-  const arrow = d => `<span class="${d > 0 ? 'pos' : 'neg'}">${d > 0 ? '▲' : '▼'}</span>`, day = d => dd(d * 864e5);
+  const arrow = d => `<span class="${d > 0 ? 'pos' : 'neg'}">${d > 0 ? '▲' : '▼'}</span>`, day = d => dd(d * 864e5), dm = t => new Date(t).toLocaleDateString(DAY, { day: 'numeric', month: 'short' });
   function curve(L) {
     const W = 460, H = 170, y = L.map(p => p[1]), a = Math.min(0, ...y), b = Math.max(...y) * 1.05, X = i => 40 + i / (L.length - 1) * (W - 48), Y = v => 8 + (b - v) / (b - a) * (H - 32), k = [0, 0.25, 0.5, 0.75, 1].map(q => a + (b - a) * q);
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Wynik testu na historii: ${pct(y.at(-1), 0)}">${k.map(v => `<line x1="40" x2="${W - 8}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="34" y="${Y(v) + 4}" text-anchor="end">${num(v * 100, 0)}%</text>`).join('')}<polyline points="${y.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--honey2)" stroke-width="2"/><text x="40" y="${H - 6}">${day(L[0][0])}</text><text x="${W - 8}" y="${H - 6}" text-anchor="end">${day(L.at(-1)[0])}</text></svg>`;
@@ -29,7 +30,7 @@ export function mount({ $, S, put, row, num, usd, susd, pct, cls, esc, hhmm, dd,
   function panic(b) {
     const x = b.exam, f = Math.round((b.fear || 0) * 100);
     return `<h2>${b.name} <span class="dim">${esc(b.label)}</span></h2><p class="why warn">${b.legs.length ? `Trwa odbicie: koszyk ${b.legs.length} monet na sucho, teraz ${pct(b.now, 2)}.` : `Czeka. Mocno spadło teraz ${f}% rynku, a kupuje od 50%.`}</p>${x ? `<p class="note">Program sam szuka chwil, gdy cały rynek załamuje się naraz, i kupuje koszyk na odbicie. Pieniędzy nie dostaje, bo oblał egzamin: na ${x.coins} monetach przez 5 lat ${x.events} takich chwil, ${x.wins} na plusie, najgorsza ${pct(x.worst, 0)}, ale pewność to tylko ${Math.round(x.conf * 100)}%. Spadek jednej monety to nie okazja: na historii zwykle spadała dalej.</p>` : ''}
-      ${b.legs.length ? `<div class="scroll legs"><table class="table"><tbody>${b.legs.map(l => `<tr><td>${arrow(l.dir)} <button class="lnk" data-open="${l.sym}">${coin(l.sym)}</button></td><td class="n">${num(Math.abs(l.w) * 100, 1)}%</td><td class="n ${cls(l.s)}">${pct(l.s, 2)}</td></tr>`).join('')}</tbody></table></div>` : ''}${b.ev?.length ? `<p class="note">Na żywo: ${b.ev.map(e => `${dd(e[0])} ${pct(e[1], 1)}`).join(', ')}.</p>` : ''}`;
+      ${b.legs.length ? `<div class="scroll legs"><table class="table"><tbody>${b.legs.map(l => `<tr><td>${arrow(l.dir)} <button class="lnk" data-open="${l.sym}">${coin(l.sym)}</button></td><td class="n">${num(Math.abs(l.w) * 100, 1)}%</td><td class="n ${cls(l.s)}">${pct(l.s, 2)}</td></tr>`).join('')}</tbody></table></div>` : ''}${b.ev?.length ? `<p class="note">Na żywo: ${b.ev.map(e => `${dm(e[0])} ${pct(e[1], 1)}`).join(', ')}.</p>` : ''}`;
   }
   // Kontrola zgodności: od wyniku testu do wyniku konta, przyczyna po przyczynie
   function audit(A) {
@@ -38,7 +39,7 @@ export function mount({ $, S, put, row, num, usd, susd, pct, cls, esc, hhmm, dd,
     return head + `<p class="note">Ten sam kod, który zdawał test na historii, liczy każdy dzień jeszcze raz z tą samą stawką. Tak widać, czy konto zarabia tyle, ile powinno.</p><p class="why ${V.k === 'zle' || V.k === 'slabiej' ? 'warn' : ''}">${V.k === 'czeka' ? `Za wcześnie na ocenę: pełne dni ${V.n} z ${A.need}.` : esc(V.text[0].toUpperCase() + V.text.slice(1))}</p>
       ${t || all ? `<table class="table"><thead><tr><th></th>${t ? '<th class="n">Dziś</th>' : ''}${all ? `<th class="n">Pełne dni (${A.n})</th>` : ''}</tr></thead><tbody>${line('Według testu', 'test', 1)}${R.map(([k, n]) => line(n, k)).join('')}${line('Na koncie', 'real', 1)}</tbody></table>` : '<p class="empty">Czeka na ceny z giełdy.</p>'}
       <p class="note">Środkowe wiersze to różnice względem testu: plus znaczy, że wyszło lepiej, niż test zakładał. Dzień liczy się od północy UTC.${A.range ? ` Na historii 8 na 10 takich okresów kończyło się wynikiem od ${susd(A.range[0])} do ${susd(A.range[1])}.` : ''}</p>
-      ${A.last.length ? `<h3>Ostatnie dni</h3><table class="table"><thead><tr><th>Dzień</th><th class="n">Test</th><th class="n">Konto</th><th class="n">Różnica</th></tr></thead><tbody>${[...A.last].reverse().map(d => `<tr><td>${day(d.day)}</td><td class="n ${cls(d.test)}">${susd(d.test)}</td><td class="n ${cls(d.real)}">${susd(d.real)}</td><td class="n ${cls(d.real - d.test)}">${susd(d.real - d.test)}</td></tr>`).join('')}</tbody></table>` : ''}`;
+      ${A.last.length ? `<h3>Ostatnie dni</h3><table class="table"><thead><tr><th>Dzień</th><th class="n">Test</th><th class="n">Konto</th><th class="n">Różnica</th></tr></thead><tbody>${[...A.last].reverse().map(d => `<tr><td>${dm(d.day * 864e5)}</td><td class="n ${cls(d.test)}">${susd(d.test)}</td><td class="n ${cls(d.real)}">${susd(d.real)}</td><td class="n ${cls(d.real - d.test)}">${susd(d.real - d.test)}</td></tr>`).join('')}</tbody></table>` : ''}`;
   }
   // Gdy Kompas traci: ta sama doba w pozostałych portfelach, a obok jej druga strona, czyli dobre dni
   function bad(V, books) {
