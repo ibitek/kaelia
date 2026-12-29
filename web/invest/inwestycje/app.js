@@ -5,6 +5,7 @@ import { mount } from './ai.js';
 import { face } from './robots.js';
 import { mount as mountScalp } from './scalp.js';
 import { mount as mountKompas } from './kompas.js';
+import { mount as mountKonkurs } from './konkurs.js';
 import { mount as mountPilot } from './pilot.js';
 import { mount as mountCentrala } from './centrala.js';
 import { mount as mountPro } from './pro.js';
@@ -216,14 +217,15 @@ function pickSym(sym) { cSel.sym = sym; cmd({ cmd: 'focus', sym }); drawSyms(S.p
 // Pięć działów zamiast jedenastu zakładek: pierwszy widok w dziale jest w głównym menu
 const GROUPS = [[['kompas', 'Kompas'], ['scalping', 'Scalping']], [['rynek', 'Wykresy'], ['radar', 'Radar'], ['wiadomosci', 'Wiadomości']], [['narada', 'Narada'], ['agenci', 'Agenci'], ['laboratorium', 'Laboratorium'], ['ewolucja', 'Ewolucja']], [['koszty', 'Koszty'], ['dziennik', 'Dziennik']]];
 function route() {
-  const v = ['roj', 'autopilot', 'narada', 'kompas', 'nowy', 'okx', 'scalping', 'radar', 'wiadomosci', 'ewolucja', 'rynek', 'agenci', 'laboratorium', 'koszty', 'dziennik'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'roj'; S.view = v;
+  const v = ['roj', 'autopilot', 'narada', 'kompas', 'konkurs', 'nowy', 'okx', 'scalping', 'radar', 'wiadomosci', 'ewolucja', 'rynek', 'agenci', 'laboratorium', 'koszty', 'dziennik'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'roj'; S.view = v;
   for (const e of document.querySelectorAll('.view')) e.hidden = e.id !== 'v-' + v; const G = GROUPS.find(g => g.some(x => x[0] === v)) || [[v]]; $('#sub').hidden = G.length < 2; put('#sub', G.length < 2 ? '' : G.map(([k, n]) => `<a href="#${k}">${n}</a>`).join(''));
   for (const a of document.querySelectorAll('nav a')) { const h = a.getAttribute('href').slice(1); h === v || a.parentElement.id === 'nav' && h === G[0][0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); }
   swarm.on = v === 'roj'; if (v !== 'roj') centrala.kino(false); if (!S.meta) return; if (S.st?.ready) { drawState(); if (v === 'roj') equity(); if (v === 'rynek') { drawSyms(S.p); pickSym(cSel.sym); } } drawEvo(); drawLog(); ai.draw(); scalp.draw(); komp.draw(); pil.draw();
 }
 const openMarket = sym => { shut(); cSel.sym = sym; if (location.hash === '#rynek') pickSym(sym); else location.hash = 'rynek'; };
 const ai = mount({ $, S, put, row, num, sgn, usd, susd, pct, px, big, cls, esc, hhmm, dt, age, coin, cmd, toast, openMarket });
-const komp = mountKompas({ $, S, put, row, num, usd, susd, pct, cls, esc, hhmm, dd, age, coin, toast });
+const kon = mountKonkurs({ $, S, put, row, num, usd, pct, cls, esc, hhmm, coin });
+const komp = mountKompas({ $, S, put, row, num, usd, susd, pct, cls, esc, hhmm, dd, age, coin, toast, kon });
 const pil = mountPilot({ $, S, put, row, num, usd, susd, cls, esc, hhmm, dd, cmd });
 const scalp = mountScalp({ $, S, put, row, num, usd, susd, pct, px, cls, esc, hhmm, coin, cmd, beep: f => beep(f) });
 const swarm = new Swarm($('#swarm-bg'), $('#swarm'), {
