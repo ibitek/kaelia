@@ -17,6 +17,7 @@ function look(s) {
   const nums = []; const k = s.replace(RN, m => { nums.push(number(m)); return '#'; }); let v = D.get(k); if (v !== undefined) { let i = 0; return v.replace(/#(\d)|#/g, (m, n) => nums[n ? n - 1 : i++] ?? ''); }
   if (!/\p{L}{2}/u.test(k.replace(/mld|mln|tys\.|zł/g, ''))) return s.replace(RN, number);
   if (/^(wysokie|niskie) „/.test(s)) return s.replace(/(wysokie|niskie) „([^”]+)” z (\d+) dni(?: na tle (\d+) dni)?/g, (m, h, n, a, b) => `${h === 'niskie' ? 'low' : 'high'} "${tr(n)}" over ${a} days${b ? ` against ${b}` : ''}`).replaceAll(' i ', ' and '); // przepis z laboratorium
+  if (/^(?:Long|Short|Zamyka long|Zamyka short), gdy: .+\.$/.test(s)) return s.replace(/(Long|Short|Zamyka long|Zamyka short), gdy: (.+?)\.(?= (?:Long|Short|Zamyka)|$)/g, (m, h, c) => `${h.replace('Zamyka', 'Closes')} when: ${c.split(' oraz ').map(tr).join(' and ')}.`); // reguły strategii z klocków
   for (const [r, key, en] of P) { const m = r.exec(s); if (!m) continue; const g = m.slice(1), kinds = key.match(/\{\}|#/g), T = [], N = []; g.forEach((x, i) => kinds[i] === '#' ? N.push(number(x)) : T.push(tr(x))); let a = 0, b = 0; return en.replace(/\{(\d)?\}|#(\d)?/g, (m, t, n) => m[0] === '{' ? T[t ? t - 1 : a++] ?? '' : N[n ? n - 1 : b++] ?? ''); }
   return null;
 }

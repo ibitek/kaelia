@@ -10,8 +10,8 @@ export const fits = t => t.length <= 32 && /\d/.test(t) && !/\d:\d/.test(t); // 
 export function roll(root) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null; const busy = new Map(); let n = 0;
   function run(el, old, now) {
-    const f = document.createDocumentFragment(); let plain = ''; const flush = () => { if (plain) f.append(plain); plain = ''; };
-    for (const { c, o } of diff(old, now)) { if (o === undefined) { plain += c; continue; } flush(); const s = document.createElement('span'), x = document.createElement('i'), y = document.createElement('i'); s.className = digits(now) >= digits(old) ? 'rol' : 'rol dn'; x.textContent = c; y.textContent = o; y.setAttribute('aria-hidden', 'true'); s.append(x, y); f.append(s); } flush();
+    const f = document.createDocumentFragment(); let plain = ''; const flush = () => { if (!plain) return; const p = document.createElement('x-n'); p.dataset.raw = ''; p.textContent = plain; f.append(p); plain = ''; }; // data-raw: tłumacz nie może poprawiać kawałków liczby, bo z $3,892 zrobiłby $3.892
+    for (const { c, o } of diff(old, now)) { if (o === undefined) { plain += c; continue; } flush(); const s = document.createElement('span'), x = document.createElement('i'), y = document.createElement('i'); s.dataset.raw = ''; s.className = digits(now) >= digits(old) ? 'rol' : 'rol dn'; x.textContent = c; y.textContent = o; y.setAttribute('aria-hidden', 'true'); s.append(x, y); f.append(s); } flush();
     const job = { now }; busy.set(el, job); el.replaceChildren(f); n++;
     setTimeout(() => { if (busy.get(el) !== job) return; busy.delete(el); if (el.querySelector('.rol')) { el.textContent = now; ob.takeRecords(); } }, TIME);
   }
