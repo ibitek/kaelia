@@ -7,7 +7,7 @@ export function mount({ $, S, put, row, num, sgn, usd, susd, pct, px, big, cls, 
   const nearEnd = el => el.scrollHeight - el.scrollTop - el.clientHeight < 90;
 
   // ---------- czat ----------
-  let live = '', acts = [], thinking = false, open = localStorage.getItem('roj-chat') !== '0' && innerWidth > 1180; S.chat = [];
+  let live = '', acts = [], thinking = false, open = !!document.querySelector('#zdalny') && new URLSearchParams(location.search).has('czat') || localStorage.getItem('roj-chat') !== '0' && innerWidth > 1180; S.chat = [];
   const actsHtml = a => a?.length ? `<ul class="acts-done">${a.map(x => `<li class="${x.ok ? 'ok' : 'no'}">${esc(x.text)}</li>`).join('')}</ul>` : '';
   const bubble = m => `<li class="msg ${m.who === 'szef' ? 'szef' : 'bot'}"><div class="b">${para(m.text)}</div>${actsHtml(m.acts)}${m.links?.length ? `<p class="src">Źródła: ${m.links.map(link).join(', ')}</p>` : ''}<time>${hhmm(m.t).slice(0, 5)}${m.usd ? ', koszt ' + usdc(m.usd) : ''}${m.plain ? ', bez AI' : ''}</time></li>`;
   function drawChat() {

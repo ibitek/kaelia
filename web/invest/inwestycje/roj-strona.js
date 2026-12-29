@@ -16,10 +16,11 @@ export function enrich(s, { S, coin, stage }) {
   new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; }).observe(stage);
   s.rate = () => !s.on || !s.look || document.hidden || !seen ? 1 : performance.now() - s.seen > 600_000 ? 15 : cap >= 60 ? 250 : cap >= 30 ? 45 : 18;
 
+  let lite = null;
   // Na dużym ekranie mapa kończy się wyżej, żeby ramka w rogu nie zasłaniała monet
-  s.place = () => { const h = s.h; if (!small.matches && h > 700) s.h = h - 104; try { base.place(); } finally { s.h = h; } if (tight()) lighten(); };
+  s.place = () => { const h = s.h; if (!small.matches && h > 700) s.h = h - 104; try { base.place(); } finally { s.h = h; } lite = null; if (tight()) lighten(); };
   // Telefon: tylko 14 monet z największymi pieniędzmi i po dwa roboty przy każdej, żeby dało się coś przeczytać
-  const tight = () => s.w < 620; let lite = null;
+  const tight = () => s.w < 620;
   function lighten() {
     const L = held.slice(0, 14).map(h => h.n); if (L.length < 4) { lite = null; return; } const nodes = Object.fromEntries(L.map(n => [n.sym, n])), k = Object.keys(nodes).sort().join();
     if (lite?.k !== k || lite.w !== s.w || lite.h !== s.h) { const all = s.nodes, N = s.N, i = L.map(n => n.i); L.forEach((n, j) => { n.i = j; }); s.nodes = nodes; s.N = L.length; try { base.place(); s.R = Math.max(s.R, Math.min(56, s.w * 0.15)); } finally { L.forEach((n, j) => { n.i = i[j]; }); s.nodes = all; s.N = N; } }
