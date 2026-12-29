@@ -2087,4 +2087,8 @@ brak świec dziennych => no daily candles
 Konto stoi w miejscu. => The account is standing still.
 Bot tam nie wchodzi => The bot stays out
 Mamy tam pozycje, zamkną się przed terminem => We hold positions there; they will close before the date
+nietypowa strata od szczytu. {} Zespół AI sprawdza teraz pozycje. => unusual loss since the peak. {} The AI team is checking the positions now.
+nietypowa strata w ostatnią godzinę. {} Zespół AI sprawdza teraz pozycje. => unusual loss in the last hour. {} The AI team is checking the positions now.
+nietypowa strata w ostatnie # godzin. {} Zespół AI sprawdza teraz pozycje. => unusual loss in the last # hours. {} The AI team is checking the positions now.
+nietypowa strata w ostatnią dobę. {} Zespół AI sprawdza teraz pozycje. => unusual loss in the last day. {} The AI team is checking the positions now.
 `;
