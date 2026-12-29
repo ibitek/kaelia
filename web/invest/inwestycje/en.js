@@ -2067,4 +2067,13 @@ Brak świeżych wiadomości. => No fresh news.
 Nic takiego nie ma w dzienniku. => Nothing like that in the journal.
 Nie zrobiłem tego: {}. => I did not do it: {}.
 Żaden rynek spoza listy nie jest teraz rozgrzany. {} => No market outside the list is hot right now. {}
+{}, na sucho => {}, dry
+płynie z trendem: szybka średnia przecina wolną => goes with the trend: the fast average crosses the slow one
+goni przebicie szczytu lub dołka z ostatnich świec => chases a break of the latest candles' high or low
+kupuje siłę, sprzedaje słabość, gdy ruch jest duży względem zmienności => buys strength and sells weakness when the move is large against volatility
+czeka na ciszę na rynku i łapie wystrzał => waits for a quiet market and catches the burst
+gra na odbicie po panice (RSI) => plays the rebound after a panic (RSI)
+zakłada, że cena wróci do średniej po naciągnięciu => assumes an overstretched price returns to its average
+śledzi, czy agresywnie kupują, czy sprzedają => watches whether the market is aggressively buying or selling
+reguły z klocków: układa je zespół AI albo los, a ewolucja szlifuje => rules made of blocks: the AI team or chance puts them together and evolution polishes them
 `;

@@ -33,10 +33,13 @@ function inside(t) {
 export function setWords(L) { W.clear(); for (const [k, v, to] of L || []) if (!to || to === (EN ? 'en' : 'pl')) W.set(k, v); if (EN) { for (const t of missing) seen.delete(t); for (const [v, t] of partial) { seen.delete(v); seen.delete(t); } } else seen.clear(); missing.clear(); done = new WeakMap(); if (globalThis.document) trDom(document.body); }
 // Dla bota: te kawałki napisu, których słownik nie zna
 export function leaves(s) { seen.clear(); missing.clear(); tr(s); const L = [...missing]; missing.clear(); return L; }
+// AI pisze po angielsku, ale wtrąca polskie imiona agentów i kwoty zapisane po polsku
+const WHO = 'Królowa|Szef|Zwiadowca|Meteorolog|Kartograf|Tropiciel|Wynalazca|Strażnik|Dyżurny|Łowca|Kompas|Zespół|Kwartet|Dopłaty|Popyt', WHO_R = new RegExp(`(?<![\\p{L}„"])(${WHO})(?!\\p{L})`, 'gu');
+const names = s => /(?<!\p{L})(the|and|is|are|with|of)(?!\p{L})/iu.test(s) ? money(s.replace(WHO_R, m => D.get(m) || m)) : s;
 const keepSrc = (v, t) => { if (partial.size > 3000) partial.clear(); partial.set(v, t); };
 function polish(s) { const t0 = s.trim(); if (t0.length < 6 || !W.size) return s; const t = partial.get(t0) || t0; let v = seen.get(t); if (v === undefined) { const c = t.replace(/\s+/g, ' '); v = word(c) ?? (/[a-z]{3}/i.test(c) ? inside(c) : c); if (v === c) v = t; else keepSrc(v, t); if (seen.size > 6000) seen.clear(); seen.set(t, v); } return v === t0 ? s : s.slice(0, s.indexOf(t0[0])) + v + s.slice(s.trimEnd().length); }
 export function tr(s) {
-  if (!s) return s; if (!EN) return polish(s); const t0 = s.trim(); if (!t0) return s; const t = partial.get(t0) || t0, m0 = misses; let v = seen.get(t); if (v === undefined) { v = look(t.replace(/\s+/g, ' ').replace(/(\p{L}|[.,:;%$)])\u00a0/gu, '$1 ')); if (v == null) { v = word(t.replace(/\s+/g, ' ')); if (v == null) { v = W.size && t.length > 14 ? inside(t) : t; if (v !== t) keepSrc(v, t); else if (/\p{Ll}{3}/u.test(t)) { missing.add(t); misses++; } } } else { v = money(v); if (misses > m0 && v !== t) keepSrc(v, t); } if (seen.size > 6000) seen.clear(); seen.set(t, v); seen.set(v, v); }
+  if (!s) return s; if (!EN) return polish(s); const t0 = s.trim(); if (!t0) return s; const t = partial.get(t0) || t0, m0 = misses; let v = seen.get(t); if (v === undefined) { v = look(t.replace(/\s+/g, ' ').replace(/(\p{L}|[.,:;%$)])\u00a0/gu, '$1 ')); if (v == null) { v = word(t.replace(/\s+/g, ' ')); if (v == null) { v = W.size && t.length > 14 ? inside(t) : t; if (v !== t) keepSrc(v, t); else if (/\p{Ll}{3}/u.test(t)) { missing.add(t); misses++; v = names(t); if (v !== t) keepSrc(v, t); } } } else { v = money(v); if (misses > m0 && v !== t) keepSrc(v, t); } if (seen.size > 6000) seen.clear(); seen.set(t, v); seen.set(v, v); }
   return v === t0 ? s : s.slice(0, s.indexOf(t0[0])) + v + s.slice(s.trimEnd().length);
 }
 const RAW = 'script,style,[data-raw]', ATT = ['title', 'placeholder', 'aria-label']; let done = new WeakMap();
