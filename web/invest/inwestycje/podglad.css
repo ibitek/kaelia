@@ -1,6 +1,6 @@
 /* Podgląd na stronie: ten sam ekran, a to, czego nie wolno ruszać, jest przygaszone */
 #pause,#flat,#reset,[data-close],[data-pin],[data-retire],[data-unguide],[data-forget],[data-ai],#power,[data-set],[data-mk],[data-sc],[data-pilot],[data-stake],[data-mode],[data-profile],[data-fee]{opacity:.5;cursor:not-allowed!important}
-#sayform,#chatform,#gform,[data-gask],#chips,.chkey,#feeform,[data-ai=unkey]{display:none!important}
+#sayform,#chatform,#chips,.chkey,#feeform,[data-ai=unkey]{display:none!important}
 .tylko{color:var(--dim);font-size:13.5px;padding-top:10px;border-top:1px solid var(--line);margin-top:12px}.chat .tylko{margin:0}
 #zdalny{background:#3a2814;color:#ffdcbc;padding:9px 18px;font-weight:500;flex:none}
 @media(max-width:620px){.status .demo{display:inline!important}}

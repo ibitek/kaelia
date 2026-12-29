@@ -18,7 +18,7 @@ export const DRAFT_NOTE = 'Draft for review. Kaelia is in private beta and payme
 // Services that receive data to run Kaelia, from the code and deployment configuration.
 export const SUBPROCESSORS = [
   { name: 'Vercel Inc.', purpose: 'Hosting, serverless functions, AI Gateway (routing requests to model providers), sandboxed code execution', data: 'Account identifiers, prompts, files and outputs while a request runs, technical logs', location: 'USA / EU regions' },
-  { name: 'Upstash Inc.', purpose: 'Database (Redis) for conversations, projects, tasks and usage records, and for the figures shown on the Kaelia Investments live screen', data: 'Workspace content and usage records. The live screen figures contain no visitor data', location: 'Configured region' },
+  { name: 'Upstash Inc.', purpose: 'Database (Redis) for conversations, projects, tasks and usage records, for the figures shown on the Kaelia Investments live screen and for questions asked there', data: 'Workspace content and usage records. Questions typed on the live screen and the answers, for up to 10 minutes, with a hashed network address for one day to limit abuse', location: 'Configured region' },
   { name: 'Supabase Inc.', purpose: 'Sign-in and accounts', data: 'Email address, password hash, sign-in timestamps', location: 'Configured region' },
   { name: 'Model providers via Vercel AI Gateway or OpenRouter (e.g. OpenAI, Anthropic, Google, xAI)', purpose: 'Generating replies, code, images, motion and video with the model you choose', data: 'Prompts, attached files and images for that request', location: 'USA and other provider regions' },
   { name: 'GitHub Inc.', purpose: 'Importing and publishing repositories you connect', data: 'Repository contents and the access you grant', location: 'USA' },
@@ -55,15 +55,15 @@ export const DOCUMENTS = {
     ],
   },
   privacy: {
-    title: 'Privacy Policy', version: '0.2', updated: '28 December 2026',
+    title: 'Privacy Policy', version: '0.3', updated: '29 December 2026',
     summary: 'What personal data Kaelia collects, why, who receives it, how long we keep it and how to exercise your rights.',
     sections: [
       section('1. Controller', `${COMPANY.legalName}, ${COMPANY.address}. Privacy contact: ${COMPANY.privacy}.`),
-      section('2. What we collect', 'Account data: email address and, if you give one, a display name. Workspace content: conversations, projects, files, images, motion and video you create, and repositories you connect. Usage and billing records: what each request cost. Technical logs: request time, errors and a hashed network address, without prompt contents. Waitlist: your email and the consents you gave, with the document versions. We do not collect card numbers (Paddle does), dates of birth, phone numbers or tracking analytics. Kaelia Investments: watching needs no account; we keep your language choice in your browser and process the technical logs described above.'),
+      section('2. What we collect', 'Account data: email address and, if you give one, a display name. Workspace content: conversations, projects, files, images, motion and video you create, and repositories you connect. Usage and billing records: what each request cost. Technical logs: request time, errors and a hashed network address, without prompt contents. Waitlist: your email and the consents you gave, with the document versions. We do not collect card numbers (Paddle does), dates of birth, phone numbers or tracking analytics. Kaelia Investments: watching needs no account; we keep your language choice in your browser and process the technical logs described above. If you type a question to Kaelia there, we process its text to answer it. Please do not include personal data.'),
       section('3. Why and on what basis', 'To provide the service you asked for (contract). To keep billing and tax records (legal obligation). To secure the service and prevent abuse (legitimate interest). To send product updates only if you opted in (consent, which you can withdraw at any time).'),
-      section('4. Who receives it', 'Only the subprocessors listed on the Subprocessors page, to run the service. The model you choose receives the prompt and attachments of that request. We do not sell personal data or share it for advertising.'),
+      section('4. Who receives it', 'Only the subprocessors listed on the Subprocessors page, to run the service. The model you choose receives the prompt and attachments of that request. Questions typed on the Kaelia Investments live screen go through our database and our own computer to a model provider via OpenRouter. We do not sell personal data or share it for advertising.'),
       section('5. International transfers', 'Some subprocessors are in the USA. Transfers rely on the EU–US Data Privacy Framework where the recipient is certified, or on Standard Contractual Clauses.'),
-      section('6. How long we keep it', 'Workspace content until you delete it or your account. Waitlist entries for up to 2 years. Technical logs for 30 days. Billing records for the period required by tax law, separated from your content. Deleted accounts are erased from active systems within 30 days.'),
+      section('6. How long we keep it', 'Workspace content until you delete it or your account. Waitlist entries for up to 2 years. Technical logs for 30 days. Billing records for the period required by tax law, separated from your content. Questions typed on the Kaelia Investments live screen are not saved to disk: they and the answers leave our database within 10 minutes, the conversation stays in memory for up to 30 minutes so you can ask a follow-up, and the hashed network address that limits abuse is removed after about a day. Deleted accounts are erased from active systems within 30 days.'),
       section('7. Your rights', `You can access, export, correct or delete your data, object to processing, restrict it and withdraw consent. Export and deletion are in Settings; for anything else write to ${COMPANY.privacy}. We reply within one month. You can also complain to a data protection authority, in Poland the President of the Personal Data Protection Office (UODO).`),
       section('8. Security', 'Sessions use HttpOnly, Secure, SameSite=Strict cookies. Data is encrypted in transit. Code runs in isolated sandboxes. Report vulnerabilities to ' + COMPANY.security + '.'),
       section('9. Children', 'Kaelia is not for people under 18 and we do not knowingly collect their data.'),
@@ -103,7 +103,7 @@ export const DOCUMENTS = {
     ],
   },
   subprocessors: {
-    title: 'Subprocessors', version: '0.2', updated: '28 December 2026',
+    title: 'Subprocessors', version: '0.3', updated: '29 December 2026',
     summary: 'The services that process data so Kaelia can run, what they receive and where.',
     sections: [section('Changes', 'We update this list before adding a new subprocessor that receives personal data.')],
   },

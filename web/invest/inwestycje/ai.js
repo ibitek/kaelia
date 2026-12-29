@@ -105,7 +105,7 @@ export function mount({ $, S, put, row, num, sgn, usd, susd, pct, px, big, cls, 
     <h2>Łowca i pozycje</h2><label class="sw"><span>Łowca gra tropy z radaru</span><input type="checkbox" data-set="hunter" ${s.hunter ? 'checked' : ''}></label><label class="sw"><span>Najwięcej pozycji naraz</span><input type="number" data-set="maxPos" min="1" max="150" value="${s.maxPos}"></label>`;
   document.addEventListener('change', e => {
     const k = e.target.dataset.set; if (!k) return; const v = e.target.type === 'checkbox' ? e.target.checked : k === 'ai-tier' ? e.target.value : Number(e.target.value); if (e.target.type === 'number' && !Number.isFinite(v)) return;
-    cmd(['compass', 'lead', 'pair', 'forge', 'lab', 'share'].includes(k) ? { cmd: k, on: v } : k === 'ai-on' ? { cmd: 'ai', on: v } : k === 'ai-tier' ? { cmd: 'ai', tier: v } : k === 'ai-budget' ? { cmd: 'ai', budget: v } : k === 'ai-every' ? { cmd: 'ai', every: v } : k === 'ai-share' ? { cmd: 'ai', share: v / 100 } : { cmd: k, value: v }, 'Zapisane');
+    cmd(k === 'ask' ? { cmd: 'share', ask: v } : ['compass', 'lead', 'pair', 'forge', 'lab', 'share'].includes(k) ? { cmd: k, on: v } : k === 'ai-on' ? { cmd: 'ai', on: v } : k === 'ai-tier' ? { cmd: 'ai', tier: v } : k === 'ai-budget' ? { cmd: 'ai', budget: v } : k === 'ai-every' ? { cmd: 'ai', every: v } : k === 'ai-share' ? { cmd: 'ai', share: v / 100 } : { cmd: k, value: v }, 'Zapisane');
   });
   document.addEventListener('click', async e => {
     const b = e.target.closest('button,tr[data-open]'); if (!b) return; const d = b.dataset;

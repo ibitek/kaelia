@@ -16,7 +16,7 @@ from .store import Store
 router = APIRouter(prefix="/api")
 
 # Current versions of the published documents; the site sends the versions it showed.
-LEGAL_VERSIONS = {"terms": "0.2", "privacy": "0.2"}
+LEGAL_VERSIONS = {"terms": "0.2", "privacy": "0.3"}
 EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[A-Za-z]{2,24}$")
 KEEP = 2 * 365 * 24 * 60 * 60  # a waitlist entry is removed after two years without an invitation
 

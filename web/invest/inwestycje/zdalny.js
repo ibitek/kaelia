@@ -1,17 +1,30 @@
 // Nakładka dla usekaelia.xyz. Ekran bota działa tu bez zmian, tylko zamiast połączenia z komputerem dostaje podpisane paczki z /api/live.
-// Każde polecenie kończy się odmową w przeglądarce, a po stronie serwera nie ma czego wywołać.
+// Każde polecenie kończy się odmową w przeglądarce, a po stronie serwera nie ma czego wywołać. Wyjątkiem jest pytanie do przewodnika: idzie do skrzynki /api/ask, a przewodnik umie tylko czytać.
 import { DAY } from './i18n.js';
-const API = '/api/live', BEAT = 2000, OWNER = 'To podgląd. Sterować i pisać może tylko właściciel.';
+const API = '/api/live', BEAT = 2000, OWNER = 'To podgląd. Sterować może tylko właściciel.';
 const nativeFetch = window.fetch.bind(window), wait = ms => new Promise(r => setTimeout(r, ms)), reply = (o, code = 200) => new Response(JSON.stringify(o), { status: code, headers: { 'content-type': 'application/json' } });
 const D = { full: null, mid: null, more: null, fast: null, p: {} }, $ = s => document.querySelector(s); let focus = 'BTCUSDT', src = null, born = Date.now(), seenN = 0, hello = 0, timers = [];
 const pack = async (k, v) => { const r = await nativeFetch(`${API}?k=${k}${v ? '&v=' + v : ''}`); if (!r.ok) throw new Error('kod ' + r.status); return r.json(); };
 const until = async (f, ms = 20_000) => { const end = Date.now() + ms; while (!f() && Date.now() < end) await wait(150); return f(); };
 
+// ---------- pytania gościa ----------
+const THREAD = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
+const WHY = { tekst: 'Napisz pytanie na 2 do 400 znaków.', szybko: 'Za szybko. Odczekaj dwie minuty i spytaj znowu.', kolejka: 'Teraz pyta kilka osób naraz. Spróbuj za chwilę.', dzien: 'Na dziś wykorzystano limit pytań. Gotowe pytania działają zawsze.' }, OFF = 'Nie mogę teraz odebrać pytania. Gotowe pytania działają zawsze.';
+async function question(text) {
+  if (!D.fast || Date.now() - D.fast.t > 200_000) return reply({ error: OFF }, 503); let r, j = {}; try { r = await nativeFetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, thread: THREAD }) }); j = await r.json(); } catch {}
+  if (!r?.ok || !j.id) return reply({ error: WHY[j.error] || OFF }, r?.ok === false ? r.status : 503); emit('gChat', { id: j.id, t: Date.now(), who: 'gosc', text }); answer(j.id); return reply({ ok: true });
+}
+async function answer(id) {
+  const end = Date.now() + 80_000; await wait(3000);
+  while (Date.now() < end) { try { const r = await nativeFetch('/api/ask?id=' + id), m = r.ok ? await r.json() : {}; if (typeof m.text === 'string') return emit('gChat', { ...m, who: 'kaelia', t: Date.now() }); } catch {} await wait(1500); }
+  emit('gChat', { id: id + 'x', t: Date.now(), who: 'kaelia', plain: true, text: document.documentElement.lang === 'en' ? 'I did not manage to answer this time. Try again, or click one of the ready questions below.' : 'Tym razem nie zdążyłam odpowiedzieć. Spróbuj jeszcze raz albo kliknij jedno z gotowych pytań.' });
+}
+
 // ---------- to, o co ekran pyta sam ----------
 const FAPI = 'https://fapi.binance.com/fapi/v1/', okSym = s => /^[A-Z0-9\u4e00-\u9fff_]{2,40}$/.test(s);
 window.fetch = async (url, o = {}) => {
   const u = new URL(String(url), location.href); if (u.origin !== location.origin || !u.pathname.startsWith('/api/')) return nativeFetch(url, o); const q = u.searchParams;
-  if ((o.method || 'GET') !== 'GET') { let c = {}; try { c = JSON.parse(o.body); } catch {} if (c.cmd === 'focus') { focus = c.sym; depth(); return reply({ ok: true }); } return reply({ error: OWNER }, 403); }
+  if ((o.method || 'GET') !== 'GET') { let c = {}; try { c = JSON.parse(o.body); } catch {} if (u.pathname === '/api/pytanie') return question(String(c.text || '').trim()); if (c.cmd === 'focus') { focus = c.sym; depth(); return reply({ ok: true }); } return reply({ error: OWNER }, 403); }
   if (u.pathname === '/api/equity') { await until(() => D.full); const e = [...(D.full?.equity || [])], f = D.fast?.state; if (f && e.length && D.fast.t > e.at(-1)[0]) e.push([D.fast.t, +f.fund.eq.toFixed(2), +(f.bench || e.at(-1)[2]).toFixed(2)]); return reply(e); }
   if (u.pathname === '/api/candles' || u.pathname === '/api/hot') { const s = q.get('sym'), n = Math.min(1500, +q.get('n') || 500); if (!okSym(s)) return reply([]); try { const r = await nativeFetch(`${FAPI}klines?symbol=${encodeURIComponent(s)}&interval=${encodeURIComponent(q.get('tf'))}&limit=${n}`); return reply(r.ok ? (await r.json()).map(k => [k[0] / 1000, +k[1], +k[2], +k[3], +k[4], +k[7]]) : []); } catch { return reply([]); } }
   if (u.pathname === '/api/agent') { await until(() => D.more); const a = D.more?.agents[q.get('id')]; return a ? reply(a) : reply({ error: 'Nie ma takiego agenta' }, 404); }
@@ -61,7 +74,7 @@ function fresh() {
 }
 
 // ---------- blokada wszystkiego, co coś zmienia ----------
-const LOCK = '#pause,#flat,#reset,#power,[data-close],[data-stake],[data-mode],[data-profile],[data-pin],[data-retire],[data-fee],[data-unguide],[data-forget],[data-ai],[data-ask],[data-mk],[data-set],[data-sc],[data-pilot],[data-gask],#sayform,#chatform,#gform,#keyform,#feeform,.chkey';
+const LOCK = '#pause,#flat,#reset,#power,[data-close],[data-stake],[data-mode],[data-profile],[data-pin],[data-retire],[data-fee],[data-unguide],[data-forget],[data-ai],[data-ask],[data-mk],[data-set],[data-sc],[data-pilot],#sayform,#chatform,#keyform,#feeform,.chkey';
 let quiet; const no = e => { const x = e.target.closest?.(LOCK) || e.target.closest?.('label')?.querySelector(LOCK); if (!x || e.type === 'keydown' && ['Tab', 'Escape'].includes(e.key)) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'pointerdown') return; const t = $('#toast'); t.textContent = OWNER; t.classList.add('show'); clearTimeout(quiet); quiet = setTimeout(() => t.classList.remove('show'), 2600); };
 for (const n of ['click', 'submit', 'change', 'input', 'beforeinput', 'keydown', 'pointerdown', 'mousedown', 'paste', 'drop']) window.addEventListener(n, no, true);
 depth();
