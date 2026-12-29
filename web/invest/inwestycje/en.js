@@ -2076,4 +2076,16 @@ gra na odbicie po panice (RSI) => plays the rebound after a panic (RSI)
 zakłada, że cena wróci do średniej po naciągnięciu => assumes an overstretched price returns to its average
 śledzi, czy agresywnie kupują, czy sprzedają => watches whether the market is aggressively buying or selling
 reguły z klocków: układa je zespół AI albo los, a ewolucja szlifuje => rules made of blocks: the AI team or chance puts them together and evolution polishes them
+przerwa w połączeniu, program łączy się ponownie => connection lost, the program is reconnecting
+Kompas: {} => Compass: {}
+Ubyło # $, czyli #% konta. Najwięcej zabrały {}. Prowizje to # $ z tej straty. To nietypowo dużo: # razy więcej niż zwykłe wahanie w tym czasie. => Down # $, or #% of the account. The biggest losers: {}. Fees are # $ of this loss. This is unusually much: # times the normal swing for this period.
+Ubyło # $, czyli #% konta. Najwięcej zabrały {}. Prowizje to # $ z tej straty. To zwykłe wahanie: w tym czasie konto potrafi ruszyć się o około # $ w każdą stronę. => Down # $, or #% of the account. The biggest losers: {}. Fees are # $ of this loss. This is a normal swing: over this period the account can move about # $ either way.
+Ubyło # $, czyli #% konta. Najwięcej zabrały {}. To nietypowo dużo: # razy więcej niż zwykłe wahanie w tym czasie. => Down # $, or #% of the account. The biggest losers: {}. This is unusually much: # times the normal swing for this period.
+Przybyło # $, czyli #% konta. Najwięcej dały {}. To nietypowo dużo: # razy więcej niż zwykłe wahanie w tym czasie. => Up # $, or #% of the account. The biggest winners: {}. This is unusually much: # times the normal swing for this period.
+spóźnia się: {} => late: {}
+{} jednocześnie na wzrost i na spadek, prowizja leci dwa razy => {} up and down at the same time, so the fee is paid twice
+{}. Mamy tam pozycje, zamkną się przed terminem => {}. We hold positions there; they will close before the date
+Scalping, {}: {} => Scalping, {}: {}
+brak świec dziennych => no daily candles
+Konto stoi w miejscu. => The account is standing still.
 `;
