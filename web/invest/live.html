@@ -19,6 +19,7 @@
 <div id="zdalny" role="status" hidden></div>
 <nav id="sub" class="sub" aria-label="Widoki w tym dziale" hidden></nav>
 <div id="halt" class="halt" hidden></div>
+<div id="wiesc" class="wiesc" hidden></div>
 <main>
   <section id="v-roj" class="view roj">
     <div class="col left">
@@ -40,7 +41,7 @@
       <div id="tip" class="tip" hidden></div>
       <details class="key"><summary>Jak to czytać</summary>
         <ul>
-          <li><b>Robot</b> to jedna strategia. Jasny gra kapitałem funduszu, ciemny ćwiczy na sucho. Kolor nauszników: pomarańcz hodowla, fiolet zespół AI, błękit Łowca, róż scalping, złoto Kompas, a biel Twoje pozycje.</li>
+          <li><b>Robot</b> to jedna strategia. Jasny gra kapitałem funduszu, ciemny ćwiczy na sucho. Kolor nauszników: pomarańcz hodowla, fiolet zespół AI, błękit Łowca, róż scalping, złoto Kompas, jasna mięta Kwartet, a biel Twoje pozycje.</li>
           <li><b>Oczy</b>: turkusowe to long, czerwone to short, białe czekają na sygnał. Uśmiechnięte zarabiają, kreski tracą.</li>
           <li><b>Fala od rynku</b> to prawdziwa duża transakcja: turkusowa kupna, czerwona sprzedaży. Błysk to czyjaś likwidacja.</li>
           <li><b>Łuk przy rynku</b> pokazuje, kto przeważa w ostatniej minucie.</li>
@@ -113,7 +114,7 @@
     <div class="col"><div class="panel" id="ptoday"></div><div class="panel" id="pplan"></div><div class="panel"><div id="palarm"></div><div id="palarmx"></div></div><div class="panel"><h2>Kontrola maszyny</h2><ul id="pchecks" class="checks"></ul></div><div class="panel"><h2>Kolejka do pieniędzy</h2><div id="pqueue"></div></div><div class="panel"><h2>Czego się nauczył</h2><ol id="plearn" class="feed"></ol></div></div>
   </section>
   <section id="v-kompas" class="view kompas" hidden>
-    <div class="col"><div class="panel" id="kbook1"></div><div class="panel" id="kbook9"></div><div class="panel" id="kbook16"></div><div class="panel" id="kbook11"></div><div class="panel" id="kbook12"></div><div class="panel" id="kbook13"></div><div class="panel" id="kbook14"></div><div class="panel" id="kbook8"></div><div class="panel" id="kbook10"></div><div class="panel" id="kbook15"></div><div class="panel" id="kbook17"></div><div class="panel" id="kbook7"></div><div class="panel" id="kbook6"></div><div class="panel" id="kbook3"></div><div class="panel" id="kbook4"></div><div class="panel" id="kbook5"></div><div class="panel" id="kbook2"></div></div>
+    <div class="col"><div class="panel" id="kruchy" data-raw hidden></div><div class="panel" id="kbook18"></div><div class="panel" id="kbook1"></div><div class="panel" id="kbook9"></div><div class="panel" id="kbook16"></div><div class="panel" id="kbook11"></div><div class="panel" id="kbook12"></div><div class="panel" id="kbook13"></div><div class="panel" id="kbook14"></div><div class="panel" id="kbook8"></div><div class="panel" id="kbook10"></div><div class="panel" id="kbook15"></div><div class="panel" id="kbook17"></div><div class="panel" id="kbook7"></div><div class="panel" id="kbook6"></div><div class="panel" id="kbook3"></div><div class="panel" id="kbook4"></div><div class="panel" id="kbook5"></div><div class="panel" id="kbook2"></div></div>
     <div class="col"><div class="panel" id="kaudit"></div><div class="panel" id="kzle"></div><div class="panel" id="kxtb"></div><div class="panel" id="klever"></div><div class="panel" id="ktest"></div><div class="panel" id="khow"></div></div>
   </section>
   <section id="v-konkurs" class="view kompas" hidden>
@@ -122,7 +123,7 @@
   </section>
   <section id="v-nowy" class="view kompas" hidden>
     <div class="col"><div class="panel"><h2>Obiecujące strategie</h2><p class="note">Osiem najlepszych taktyk, jakie znalazł program. Wybierz jedną, żeby zobaczyć, co robi i co teraz trzyma.</p><div id="nwybor" class="nwybor" role="group" aria-label="Strategie"></div></div><div class="panel" data-dla="para"><div id="npula"></div><div id="nchart" class="nchart"></div><div id="npunkt" class="note"></div></div><div class="panel" data-dla="listy"><div id="nsolo"></div><div id="nsolochart" class="nchart"></div><div id="nsolopunkt" class="note"></div></div><div class="panel" id="nbook"></div><div class="panel" id="nkarta"></div></div>
-    <div class="col"><div class="panel" id="nproba" data-dla="para zespol"></div><div class="panel" id="nporow" data-dla="listy"></div><div class="panel" id="negz" data-dla="para"></div><div class="panel" id="njak" data-dla="para zespol listy mocni raty"></div><div class="panel" id="nopis" data-dla="swiezy wiatr kompas"></div></div>
+    <div class="col"><div class="panel" id="nlead" data-dla="listy"></div><div class="panel" id="nproba" data-dla="para zespol"></div><div class="panel" id="nporow" data-dla="listy"></div><div class="panel" id="negz" data-dla="para"></div><div class="panel" id="njak" data-dla="para zespol listy mocni raty"></div><div class="panel" id="nopis" data-dla="swiezy wiatr kompas"></div></div>
   </section>
   <section id="v-okx" class="view kompas" hidden>
     <div class="col"><div class="panel" id="kside"></div><div class="panel" id="ktwin"></div><div class="panel" id="kokx"></div></div>
@@ -135,8 +136,10 @@
       <div class="panel"><h2>Ile musi się ruszyć cena, żeby wyjść na zero</h2><div class="scroll"><table id="kmarkets" class="table"></table></div></div></div>
   </section>
 </main>
-<aside id="chat" class="chat" hidden aria-label="Czat z Kaelią"><div class="chathead"><h2>Czat z Kaelią</h2><button data-chatx>Zamknij</button></div><ol id="chatlog" aria-live="polite"></ol><div id="chips" class="chips"></div><p id="chathint" class="note"></p>
-  <p class="tylko">Podgląd: pisać może tylko właściciel.</p><form id="chatform"><textarea id="chatin" rows="2" maxlength="4000" placeholder="Zapytaj, podsuń albo każ" aria-label="Wiadomość do Kaelii"></textarea><button>Wyślij</button></form></aside>
+<aside id="chat" class="chat" hidden aria-label="Czat z Kaelią"><div class="chathead"><h2>Czat z Kaelią</h2><button data-chatx>Zamknij</button></div><div class="czaty" role="tablist" aria-label="Rodzaj czatu"><button role="tab" data-czat="pytania" title="Tłumaczy, porównuje i rysuje wykresy. Niczego nie może zmienić.">Pytania</button><button role="tab" data-czat="polecenia" title="Ten czat może zmieniać ustawienia i pozycje.">Polecenia</button></div>
+  <div id="gpane" class="pane"><ol id="glog" class="talkbox" aria-live="polite"></ol><div id="gfaq" class="chips"></div><p class="tylko">Kliknij pytanie, odpowiem od razu. Własne pytania zadaje na razie tylko właściciel.</p><form id="gform" class="askform"><textarea id="gin" rows="2" maxlength="1500" aria-label="Pytanie do Kaelii"></textarea><button>Zapytaj</button></form></div>
+  <div id="cpane" class="pane" hidden><ol id="chatlog" aria-live="polite"></ol><div id="chips" class="chips"></div><p id="chathint" class="note"></p>
+  <p class="tylko">Podgląd: pisać może tylko właściciel.</p><form id="chatform"><textarea id="chatin" rows="2" maxlength="4000" placeholder="Zapytaj, podsuń albo każ" aria-label="Wiadomość do Kaelii"></textarea><button>Wyślij</button></form></div></aside>
 <aside id="drawer" class="drawer" hidden aria-label="Szczegóły"></aside>
 <div id="boot" class="boot"><div class="bootbox"><img src="/inwestycje/icon.svg" alt="" width="84" height="84"><h1>Kaelia Investments</h1><p id="boottext">Łączenie z silnikiem</p><div class="bar2"><i id="bootbar"></i></div><ol id="bootlog"></ol></div></div>
 <div id="toast" class="toast" role="status"></div>

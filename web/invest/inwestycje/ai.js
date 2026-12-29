@@ -11,7 +11,7 @@ export function mount({ $, S, put, row, num, sgn, usd, susd, pct, px, big, cls, 
   const actsHtml = a => a?.length ? `<ul class="acts-done">${a.map(x => `<li class="${x.ok ? 'ok' : 'no'}">${esc(x.text)}</li>`).join('')}</ul>` : '';
   const bubble = m => `<li class="msg ${m.who === 'szef' ? 'szef' : 'bot'}"><div class="b">${para(m.text)}</div>${actsHtml(m.acts)}${m.links?.length ? `<p class="src">Źródła: ${m.links.map(link).join(', ')}</p>` : ''}<time>${hhmm(m.t).slice(0, 5)}${m.usd ? ', koszt ' + usdc(m.usd) : ''}${m.plain ? ', bez AI' : ''}</time></li>`;
   function drawChat() {
-    document.body.classList.toggle('chat-on', open); $('#chat').hidden = !open; $('#chatbtn').classList.toggle('on', open); $('#chatbtn').setAttribute('aria-expanded', open); if (!open) return;
+    document.body.classList.toggle('chat-on', open); $('#chat').hidden = !open; $('#chatbtn').classList.toggle('on', open); $('#chatbtn').setAttribute('aria-expanded', open); if (open !== drawChat.was) { drawChat.was = open; dispatchEvent(new Event('kaelia-czat')); } if (!open || $('#cpane').hidden) return;
     const el = $('#chatlog'), stick = nearEnd(el) || !drawChat.done; drawChat.done = true;
     put(el, S.chat.map(bubble).join('') + (thinking ? `<li class="msg bot live">${live ? `<div class="b">${para(live)}</div>` : ''}${actsHtml(acts)}${live ? '' : '<div class="b dots"><i></i><i></i><i></i></div>'}</li>` : '') || '<li class="empty">Zapytaj, co się dzieje, podsuń pomysł albo wydaj polecenie.</li>');
     if (stick) el.scrollTop = el.scrollHeight;
@@ -87,7 +87,7 @@ export function mount({ $, S, put, row, num, sgn, usd, susd, pct, px, big, cls, 
 
   // ---------- koszty ----------
   function drawCosts() {
-    const s = S.st; if (S.view !== 'koszty' || !s?.ready) return; const F = s.fund, cost = F.fees + F.slip - F.funding, net = F.eq - F.start, gross = net + cost, f = s.settings.fee, who = k => ({ AI: 'Zespół AI', LOWCA: 'Łowca', SZEF: 'Ty', ROZNICA: 'Gra na różnicę', SKALP: 'Scalping', KOMPAS: 'Kompas', GIELDA: 'Giełda', DOPLATY: 'Dopłaty', ZMIANA: 'Zmiana opłat', POPYT: 'Popyt', RATY: 'Kompas w ratach', WIATR: 'Kompas z zaworem', SKOK: 'Kompas łapiący skoki', STRAZ: 'Kompas pilnujący zysku', POLOWA: 'Kompas sprzedający pół skoku', ROWNY: 'Kompas przycinający', RAZEM: 'Zespół portfeli', RAZEM4: 'Zespół w ratach', RAZEM5: 'Zespół bez starych trendów', RAZEM6: 'Zespół z dwóch list', SWIEZY: 'Kompas bez starych trendów', LAB: 'Laboratorium' })[k] || 'Strategie ' + k;
+    const s = S.st; if (S.view !== 'koszty' || !s?.ready) return; const F = s.fund, cost = F.fees + F.slip - F.funding, net = F.eq - F.start, gross = net + cost, f = s.settings.fee, who = k => ({ AI: 'Zespół AI', LOWCA: 'Łowca', SZEF: 'Ty', ROZNICA: 'Gra na różnicę', SKALP: 'Scalping', KOMPAS: 'Kompas', GIELDA: 'Giełda', DOPLATY: 'Dopłaty', ZMIANA: 'Zmiana opłat', POPYT: 'Popyt', RATY: 'Kompas w ratach', WIATR: 'Kompas z zaworem', SKOK: 'Kompas łapiący skoki', STRAZ: 'Kompas pilnujący zysku', POLOWA: 'Kompas sprzedający pół skoku', ROWNY: 'Kompas przycinający', RAZEM: 'Zespół portfeli', RAZEM4: 'Zespół w ratach', RAZEM5: 'Zespół bez starych trendów', RAZEM6: 'Kwartet', SWIEZY: 'Kompas bez starych trendów', LAB: 'Laboratorium' })[k] || 'Strategie ' + k;
     put('#ksum', row('Zarobił ruch cen', susd(gross), cls(gross)) + row('Prowizje brokera', susd(-F.fees), 'neg') + row('Poślizg', susd(-F.slip), 'neg') + row('Funding', susd(F.funding), cls(F.funding)) + row('Zostaje', susd(net), cls(net)));
     put('#knote', gross > 0 ? `Koszty zjadły ${num(100 * cost / gross, 0)}% tego, co zarobił ruch cen.` : cost > 0 ? `Koszty dołożyły ${usd(cost)} do straty na cenach.` : 'Jeszcze nic nie kosztowało.');
     const by = Object.entries(F.by).sort((a, b) => b[1].net - a[1].net);
@@ -105,11 +105,11 @@ export function mount({ $, S, put, row, num, sgn, usd, susd, pct, px, big, cls, 
     <h2>Łowca i pozycje</h2><label class="sw"><span>Łowca gra tropy z radaru</span><input type="checkbox" data-set="hunter" ${s.hunter ? 'checked' : ''}></label><label class="sw"><span>Najwięcej pozycji naraz</span><input type="number" data-set="maxPos" min="1" max="150" value="${s.maxPos}"></label>`;
   document.addEventListener('change', e => {
     const k = e.target.dataset.set; if (!k) return; const v = e.target.type === 'checkbox' ? e.target.checked : k === 'ai-tier' ? e.target.value : Number(e.target.value); if (e.target.type === 'number' && !Number.isFinite(v)) return;
-    cmd(['compass', 'pair', 'forge', 'lab', 'share'].includes(k) ? { cmd: k, on: v } : k === 'ai-on' ? { cmd: 'ai', on: v } : k === 'ai-tier' ? { cmd: 'ai', tier: v } : k === 'ai-budget' ? { cmd: 'ai', budget: v } : k === 'ai-every' ? { cmd: 'ai', every: v } : k === 'ai-share' ? { cmd: 'ai', share: v / 100 } : { cmd: k, value: v }, 'Zapisane');
+    cmd(['compass', 'lead', 'pair', 'forge', 'lab', 'share'].includes(k) ? { cmd: k, on: v } : k === 'ai-on' ? { cmd: 'ai', on: v } : k === 'ai-tier' ? { cmd: 'ai', tier: v } : k === 'ai-budget' ? { cmd: 'ai', budget: v } : k === 'ai-every' ? { cmd: 'ai', every: v } : k === 'ai-share' ? { cmd: 'ai', share: v / 100 } : { cmd: k, value: v }, 'Zapisane');
   });
   document.addEventListener('click', async e => {
     const b = e.target.closest('button,tr[data-open]'); if (!b) return; const d = b.dataset;
-    if (b.id === 'chatbtn' || 'chatx' in d) { open = !open; localStorage.setItem('roj-chat', open ? '1' : '0'); drawChat(); dispatchEvent(new Event('resize')); if (open) $('#chatin').focus(); }
+    if (b.id === 'chatbtn' || 'chatx' in d) { open = !open; localStorage.setItem('roj-chat', open ? '1' : '0'); drawChat(); dispatchEvent(new Event('resize')); if (open) ($('#cpane').hidden ? $('#gin') : $('#chatin')).focus({ preventScroll: true }); }
     else if (d.ask) say(d.ask); else if (d.nf) { nF = d.nf; drawNews(); } else if (d.open) openMarket(d.open);
     else if (d.fee) { if (d.fee === 'wlasna') $('#feein').focus(); else cmd({ cmd: 'fee', plan: d.fee }, 'Prowizja zmieniona. Strategie zdają od nowa.'); }
     else if (d.unguide) post('/api/ai', { act: 'unguide', k: d.unguide }).catch(x => toast(x.message));

@@ -44,7 +44,7 @@ async function beat() {
   const need = []; if (!D.full || f.full > D.full.t) need.push(pack('full', f.full).then(x => { D.full = x; })); if (!D.mid || f.mid > D.mid.t) need.push(pack('mid', f.mid).then(x => { D.mid = x; }));
   if (D.full && D.mid) await Promise.allSettled(need); else await Promise.all(need); D.fast = f; if (f.ticks[0]) D.p = { ...D.p, ...f.ticks[0].p };
   if (gap || !hello) { hello = D.full.t; seenN = 0; emit('hello', D.full.hello); }
-  changed('slowa', D.full.slowa); state(); changed('scalps', f.scalps); changed('news', D.full.news); for (const k of ['evo', 'radar', 'kuznia', 'lab', 'kompas', 'pilot', 'ai', 'chatLog', 'circle']) changed(k, D.mid[k]);
+  changed('slowa', D.full.slowa); changed('przewodnik', D.full.przewodnik); state(); changed('scalps', f.scalps); changed('news', D.full.news); for (const k of ['evo', 'radar', 'kuznia', 'lab', 'kompas', 'pilot', 'ai', 'chatLog', 'circle']) changed(k, D.mid[k]);
   for (const x of f.once) if (x.n > seenN && x.t > hello) emit(x.e, x.d); seenN = Math.max(seenN, ...f.once.map(x => x.n), 0); play(f.ticks);
   if (!D.more || f.more > D.more.t) pack('more', f.more).then(x => { D.more = x; }).catch(() => {});
 }
@@ -61,7 +61,7 @@ function fresh() {
 }
 
 // ---------- blokada wszystkiego, co coś zmienia ----------
-const LOCK = '#pause,#flat,#reset,#power,[data-close],[data-stake],[data-mode],[data-profile],[data-pin],[data-retire],[data-fee],[data-unguide],[data-forget],[data-ai],[data-ask],[data-mk],[data-set],[data-sc],[data-pilot],#sayform,#chatform,#keyform,#feeform,.chkey';
+const LOCK = '#pause,#flat,#reset,#power,[data-close],[data-stake],[data-mode],[data-profile],[data-pin],[data-retire],[data-fee],[data-unguide],[data-forget],[data-ai],[data-ask],[data-mk],[data-set],[data-sc],[data-pilot],[data-gask],#sayform,#chatform,#gform,#keyform,#feeform,.chkey';
 let quiet; const no = e => { const x = e.target.closest?.(LOCK) || e.target.closest?.('label')?.querySelector(LOCK); if (!x || e.type === 'keydown' && ['Tab', 'Escape'].includes(e.key)) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'pointerdown') return; const t = $('#toast'); t.textContent = OWNER; t.classList.add('show'); clearTimeout(quiet); quiet = setTimeout(() => t.classList.remove('show'), 2600); };
 for (const n of ['click', 'submit', 'change', 'input', 'beforeinput', 'keydown', 'pointerdown', 'mousedown', 'paste', 'drop']) window.addEventListener(n, no, true);
 depth();
