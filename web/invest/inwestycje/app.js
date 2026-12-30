@@ -40,7 +40,7 @@ function morph(a, b) {
 const last = new WeakMap();
 function put(el, html) { if (typeof el === 'string') el = $(el); if (last.get(el) === html) return; last.set(el, html); const t = document.createElement(el.nodeName === 'TABLE' ? 'table' : 'div'); if (el instanceof SVGElement) { el.innerHTML = html; return; } t.innerHTML = html; trDom(t); morph(el, t); }
 
-let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+let toastT; function toast(m) { if (/failed to fetch|networkerror|load failed/i.test(m)) m = 'Brak połączenia z botem. Sprawdź, czy program działa.'; const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
 async function cmd(o, ok) { try { const r = await fetch('/api/cmd', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }), j = await r.json(); if (!r.ok) throw new Error(j.error); if (ok) toast(ok); return true; } catch (e) { toast('Nie udało się: ' + e.message); return false; } }
 
 // ---------- wykresy ----------
