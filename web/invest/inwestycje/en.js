@@ -535,6 +535,14 @@ Ten sam Kompas, ale co # godziny zmienia jedną szóstą układu zamiast całoś
 Czeka. Mocno spadło teraz #% rynku, a kupuje od #%. => Waiting. #% of the market has dropped hard, and it buys from #%.
 Program sam szuka chwil, gdy cały rynek załamuje się naraz, i kupuje koszyk na odbicie. Pieniędzy nie dostaje, bo oblał egzamin: na # monetach przez # lat # takich chwil, # na plusie, najgorsza #%, ale pewność to tylko #%. Spadek jednej monety to nie okazja: na historii zwykle spadała dalej. => The program looks for moments when the whole market breaks down at once and buys a basket for the rebound. It gets no money because it failed the exam: on # coins over # years there were # such moments, # in profit, the worst #%, but confidence is only #%. One coin falling is not a chance: historically it usually kept falling.
 Łączy Kompas, Dopłaty, Zmianę opłat i Popyt, każdy po ćwiartce. Na # latach historii: Sharpe #, największe obsunięcie #%, pewność #%. Ale jego części były wybierane na tej samej historii, więc na żywo może być słabiej. Najpierw # dni na sucho: minęło #. Potem przejmie pieniądze, jeśli zarobi i nie będzie gorszy od Kompasu. => Combines Compass, Funding, Funding shift and Demand, a quarter each. On # years of history: Sharpe #, worst drop #%, confidence #%. But its parts were picked on the same history, so it may do worse live. First # days dry: # done. Then it takes over the money if it earns and is no worse than Compass.
+Na sucho: {} LONG {}: #% po kosztach ({}). Powód wejścia: {} => Dry: {} LONG {}: #% after costs ({}). Entry reason: {}
+{} LONG {}: #% po kosztach ({}). Powód wejścia: {} => {} LONG {}: #% after costs ({}). Entry reason: {}
+Na sucho: {} LONG {}: # $ po kosztach ({}). Powód wejścia: {} => Dry: {} LONG {}: # $ after costs ({}). Entry reason: {}
+{} LONG {}: # $ po kosztach ({}). Powód wejścia: {} => {} LONG {}: # $ after costs ({}). Entry reason: {}
+Na sucho: {} SHORT {}: #% po kosztach ({}). Powód wejścia: {} => Dry: {} SHORT {}: #% after costs ({}). Entry reason: {}
+{} SHORT {}: #% po kosztach ({}). Powód wejścia: {} => {} SHORT {}: #% after costs ({}). Entry reason: {}
+Na sucho: {} SHORT {}: # $ po kosztach ({}). Powód wejścia: {} => Dry: {} SHORT {}: # $ after costs ({}). Entry reason: {}
+{} SHORT {}: # $ po kosztach ({}). Powód wejścia: {} => {} SHORT {}: # $ after costs ({}). Entry reason: {}
 za: {}; przeciw: {} => for: {}; against: {}
 za: {} => for: {}
 przeciw: {} => against: {}
