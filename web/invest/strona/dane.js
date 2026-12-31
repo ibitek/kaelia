@@ -6,7 +6,7 @@ export function fromMid(m) {
   const P = m.pilot, K = m.kompas, lead = K.lead?.on ? K.lead : null, book = K.books.find(b => b.id === (lead?.id || 'KOMPAS')), T = lead ? book.test : K.test, A = lead ? lead.match : K.audit && { n: K.audit.n, need: K.audit.need, test: K.audit.all?.test ?? 0, real: K.audit.all?.real ?? 0 }, won = new Map((P.why.find(w => w.k === 'otwarte')?.rows || []).map(r => [r.key, r]));
   const pos = [...won.values()].map(r => ({ s: r.name, dir: r.dir, d: r.d }));
   return { t: m.t, eq: P.today?.eq ?? null, start: P.start, today: P.today?.net ?? 0, pos: pos.length ? pos : (book?.legs || []).filter(l => l.fund > 0).map(l => ({ s: l.sym.replace(/USDT$/, ''), dir: l.dir, d: l.pnl })),
-    test: { ret: T.ret, dd: T.dd, conf: T.conf, coins: T.coins, dead: T.dead, days: T.days }, need: K.needConf, okx: K.okx?.test?.okx?.conf ?? null, lead: lead && { name: lead.name, t: lead.t, stake: lead.stake, x: lead.now / lead.eq - 1, okx: lead.okx || null }, markets: P.loop.markets, trials: P.loop.trials, dry: P.loop.dry,
+    test: { ret: T.ret, dd: T.dd, conf: T.conf, coins: T.coins, dead: T.dead, days: T.days }, need: K.needConf, okx: K.okx?.test?.okx?.conf ?? null, lead: lead && { name: lead.name, hexa: !!lead.hexa, t: lead.t, stake: lead.stake, x: lead.now / lead.eq - 1, okx: lead.okx || null }, markets: P.loop.markets, trials: P.loop.trials, dry: P.loop.dry,
     audit: A || null,
     plan: { k: P.plan.k, d: P.plan.d, x: P.plan.x, pts: P.plan.pts, now: { lo: P.plan.now.lo, hi: P.plan.now.hi }, fan: P.plan.fan.filter(f => f.d <= APRIL).map(({ d, lo, mid, hi, loss }) => ({ d, lo, mid, hi, loss })), stake: P.plan.stake } };
 }
