@@ -56,7 +56,7 @@ export function mount({ $, S, put, coin, toast }) {
   // ---------- ruchy i powody ----------
   const dots = v => `<span class="gd" title="${v.map((x, k) => `${VOICE[k]}: ${x > 0 ? EN ? 'for' : 'za' : x < 0 ? EN ? 'against' : 'przeciw' : EN ? 'no vote' : 'bez głosu'}`).join(', ')}">${v.map(x => `<i class="${x > 0 ? 'u' : x < 0 ? 'd' : ''}"></i>`).join('')}</span>`;
   const reason = l => G.view?.powody?.[l.base || l.sym] || G.view?.powody?.[l.sym?.replace(/USDC$/, 'USDT')] || null;
-  const button = (n, dir) => far && !guests() ? '' : `<button class="lnk gq" data-gask="${esc(EN ? `Why does Quartet Plus bet on a ${dir > 0 ? 'rise' : 'fall'} of ${n}?` : `Dlaczego Kwartet Plus gra na ${dir > 0 ? 'wzrost' : 'spadek'} ${n}?`)}">${EN ? 'Ask' : 'Zapytaj'}</button>`;
+  const button = (n, dir) => far && !guests() ? '' : `<button class="lnk gq" data-gask="${esc(EN ? `Why does Hexa bet on a ${dir > 0 ? 'rise' : 'fall'} of ${n}?` : `Dlaczego Hexa gra na ${dir > 0 ? 'wzrost' : 'spadek'} ${n}?`)}">${EN ? 'Ask' : 'Zapytaj'}</button>`;
   function moves() {
     const el = $('#kruchy'), V = G.view; if (!el) return; if (!V || !S.kompas?.lead) { el.hidden = true; return; } el.hidden = false; const next = new Date((Math.floor(Date.now() / 144e5) + 1) * 144e5 + 24e4), R = V.ruchy.filter(g => g.L.length), one = m => `<li><p><span class="${m.dir > 0 ? 'pos' : 'neg'}">${m.dir > 0 ? '▲' : '▼'}</span> <b>${esc(m.n)}</b> <span class="tag ${m.k}">${DID[m.k]}</span>${m.v ? dots(m.v) : ''}${button(m.n, m.dir)}</p><p class="dim">${esc(L(m))}</p></li>`;
     const held = Object.entries(V.powody), legs = S.kompas.books?.find(b => b.id === S.kompas.lead.id)?.legs || [], top = legs.filter(l => reason(l)).sort((a, b) => b.fund - a.fund).slice(0, 5);
@@ -66,7 +66,7 @@ export function mount({ $, S, put, coin, toast }) {
   document.addEventListener('click', e => { const b = e.target.closest('[data-czat],[data-faq],[data-gask],[data-more]'); if (!b) return; const d = b.dataset; if (d.czat) { mode = d.czat; if (mode === 'polecenia') setTimeout(() => dispatchEvent(new Event('kaelia-polecenia'))); draw.done = false; draw(); } else if (d.faq) { all = false; faq(d.faq); } else if ('more' in d) { all = !all; draw(); } else if (d.gask) { open(); ask(d.gask); } });
   $('#gform').addEventListener('submit', e => { e.preventDefault(); const i = $('#gin'); if (thinking) return; const t = i.value; i.value = ''; ask(t).then(ok => { if (!ok && !i.value) i.value = t; }); }); $('#gin').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#gform').requestSubmit(); } });
   $('#gtwarz').innerHTML = kaelia(38); $('#gin').placeholder = EN ? 'Ask me anything' : 'Zapytaj o cokolwiek'; addEventListener('kaelia-czat', draw); draw();
-  return { draw, moves, reason: l => { const w = reason(l); return w && { text: L(w), dots: dots(w.v) }; }, events: {
+  return { draw, moves, reason: l => { const w = reason(l); return w && { text: L(w), dots: dots(w.v), v: w.v }; }, events: {
     przewodnik: v => { G.view = v; S.redraw?.(); moves(); draw(); }, gLog: l => { G.log = l; draw(); }, gChat: m => { G.log.push(m); if (m.who === 'kaelia') { thinking = false; live = ''; } else thinking = true; draw(); }, gDelta: t => { if (t == null) live = ''; else live += t; thinking = true; draw(); }, gIdle: () => { thinking = false; live = ''; draw(); },
   } };
 }
