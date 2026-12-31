@@ -75,13 +75,13 @@ const tfSec = tf => ({ '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400,
 function marks() {
   if (!cM) return; const st = tfSec(cSel.tf), snap = t => local(Math.floor(t / 1000 / st) * st), m = [], u = css('--up'), d = css('--down');
   for (const t of S.trades) if (t.sym === cSel.sym && t.net != null) { m.push({ time: snap(t.t0), position: t.dir > 0 ? 'belowBar' : 'aboveBar', shape: t.dir > 0 ? 'arrowUp' : 'arrowDown', color: t.dir > 0 ? u : d, text: t.name }); m.push({ time: snap(t.t1), position: t.dir > 0 ? 'aboveBar' : 'belowBar', shape: 'circle', color: css('--honey'), text: susd(t.net) }); }
-  for (const p of S.st?.pos || []) if (p.sym === cSel.sym && p.fund) m.push({ time: snap(p.t0), position: p.dir > 0 ? 'belowBar' : 'aboveBar', shape: p.dir > 0 ? 'arrowUp' : 'arrowDown', color: p.dir > 0 ? u : d, text: p.name });
+  for (const p of S.st?.pos || []) if (p.sym === cSel.sym && p.fund) m.push({ time: snap(p.t0), position: p.dir > 0 ? 'belowBar' : 'aboveBar', shape: p.dir > 0 ? 'arrowUp' : 'arrowDown', color: p.dir > 0 ? u : d, text: kto(p) });
   cM.setMarkers(m.sort((a, b) => a.time - b.time).slice(-80));
 }
 function lines() {
   if (!cS) return; const ps = (S.st?.pos || []).filter(p => p.sym === cSel.sym && p.fund && !p.para), k = JSON.stringify(ps.map(p => [p.key, p.stop])); if (lines.k === k + cSel.loaded) return; lines.k = k + cSel.loaded;
   cLines.forEach(l => cS.removePriceLine(l)); cLines = [];
-  for (const p of ps) { cLines.push(cS.createPriceLine({ price: p.px, color: css('--honey'), lineWidth: 1, lineStyle: 0, title: p.name })); cLines.push(cS.createPriceLine({ price: p.stop, color: css('--dim'), lineWidth: 1, lineStyle: 2, title: 'stop' })); }
+  for (const p of ps) { cLines.push(cS.createPriceLine({ price: p.px, color: css('--honey'), lineWidth: 1, lineStyle: 0, title: kto(p) })); cLines.push(cS.createPriceLine({ price: p.stop, color: css('--dim'), lineWidth: 1, lineStyle: 2, title: 'stop' })); }
 }
 function liveBar(p) {
   if (!cBar || cSel.loaded !== cSel.sym + cSel.tf) return; const st = tfSec(cSel.tf), t = Math.floor(Date.now() / 1000 / st) * st;
@@ -116,7 +116,7 @@ function drawState() {
     const moved = F.eq - F.start + F.fees - F.funding, skf = F.by.SKALP?.fees || 0;
     put('#costs', row('Ruch cen, przed prowizją', susd(moved), cls(moved)) + row('Prowizje', susd(-F.fees), 'neg') + (skf ? row('w tym scalping', susd(-skf), 'dim') : '') + row('Poślizg na księdze', usd(F.slip)) + row('Funding', susd(F.funding)) + (F.mk.n || F.mk.miss ? row('Wejścia po własnej cenie', `${F.mk.hit} z ${F.mk.n}`) + row('Oszczędzone prowizje', usd(F.saved)) : '') + row('Dźwignia teraz', num(F.gross / F.eq, 2) + '×') + row('Pozycje', `${F.n} z ${s.settings.maxPos}`) + (() => { const k = F.by.SKALP || { n: 0, wins: 0 }, n = F.trades - k.n; return row('Transakcje', n + (n ? `, trafionych ${Math.round(100 * (F.wins - k.wins) / n)}%` : '')) + (k.n ? row('Scalping', `${k.n}, trafionych ${Math.round(100 * k.wins / k.n)}%`) : ''); })() + row('Agenci w funduszu', team) + row('Ćwiczą na sucho', s.agents.filter(a => a.status === 'inkubator').length));
     const sk = s.pos.filter(p => p.id === 'SKALP' && p.fund), pf = s.pos.filter(p => p.port && p.fund), ps = s.pos.filter(p => p.id !== 'SKALP' && !p.port && (p.fund || p.want)).sort((a, b) => b.fund - a.fund); $('#poscnt').textContent = ps.filter(p => p.fund).length || '';
-    put('#poslist', (pf.length ? `<p class="why"><a href="#kompas">${new Set(pf.map(p => p.id)).size > 1 ? 'Portfele' : pf[0].name}</a>: ${pf.length} pozycji za ${usd(pf.reduce((a, p) => a + p.fund, 0), 0)}, teraz <span class="${cls(pf.reduce((a, p) => a + p.pnl, 0))}">${susd(pf.reduce((a, p) => a + p.pnl, 0))}</span></p>` : '') + (sk.length ? `<p class="why"><a href="#scalping">Scalping</a>: otwarte ${sk.length}, teraz <span class="${cls(sk.reduce((a, p) => a + p.pnl, 0))}">${susd(sk.reduce((a, p) => a + p.pnl, 0))}</span></p>` : '') + ps.map(p => posRow(p)).join('') || `<p class="empty">${off ? 'Handel wstrzymany.' : team ? 'Teraz bez pozycji. Agenci czekają na swoje sygnały.' : 'Fundusz jest w gotówce, dopóki któraś strategia nie zda egzaminu.'}</p>`);
+    put('#poslist', (pf.length ? `<p class="why"><a href="#${pf.every(p => kto(p) !== p.name) ? 'hexa' : 'kompas'}">${pf.every(p => kto(p) !== p.name) ? 'Hexa' : new Set(pf.map(p => p.id)).size > 1 ? 'Portfele' : pf[0].name}</a>: ${pf.length} pozycji za ${usd(pf.reduce((a, p) => a + p.fund, 0), 0)}, teraz <span class="${cls(pf.reduce((a, p) => a + p.pnl, 0))}">${susd(pf.reduce((a, p) => a + p.pnl, 0))}</span></p>` : '') + (sk.length ? `<p class="why"><a href="#scalping">Scalping</a>: otwarte ${sk.length}, teraz <span class="${cls(sk.reduce((a, p) => a + p.pnl, 0))}">${susd(sk.reduce((a, p) => a + p.pnl, 0))}</span></p>` : '') + ps.map(p => posRow(p)).join('') || `<p class="empty">${off ? 'Handel wstrzymany.' : team ? 'Teraz bez pozycji. Agenci czekają na swoje sygnały.' : 'Fundusz jest w gotówce, dopóki któraś strategia nie zda egzaminu.'}</p>`);
   }
   swarm.state(s); centrala.draw(); pro.draw(); ai.drawCosts();
   if (S.view === 'rynek') { const ps = s.pos.filter(p => p.sym === cSel.sym).sort((a, b) => b.fund - a.fund); put('#mpos', ps.map(p => posRow(p)).join('') || '<p class="empty">Nikt nie ma tu teraz pozycji.</p>'); lines(); }
@@ -185,10 +185,11 @@ async function openAgent(id) {
   D.innerHTML = h; D.scrollTop = 0; D.querySelector('[data-x]').focus({ preventScroll: true });
 }
 // Powód pozycji głównej strategii pisze przewodnik, w obu językach naraz. Reszta ma krótki powód od programu.
+const hexa = () => !!(S.kompas?.lead?.on && S.kompas.lead.hexa), HEXA = ['RAZEM7', 'SNAJPER', 'ARBITRAZ'], kto = p => p.fund && hexa() && HEXA.includes(p.id) ? p.id === 'RAZEM7' ? 'Hexa' : `Hexa, ${p.name}` : p.name;
 const why = (p, tag = 'span', x = '') => { const g = p.id === 'RAZEM7' && S.powod?.(p); return g ? `<${tag} ${x} data-raw>${g.dots} ${esc(g.text)}</${tag}>` : `<${tag} ${x}>${esc(p.whyIn)}</${tag}>`; };
 function openPos(key) {
   const p = S.st.pos.find(p => p.key === key); if (!p) return toast('Ta pozycja jest już zamknięta.'); S.drawer = 'pos'; last.delete($('#drawer')); const D = $('#drawer'); D.hidden = false; const m = p.dir * (p.now / p.px - 1);
-  D.innerHTML = `<button class="x" data-x>Zamknij</button><h1>${strona(p)} ${coin(p.sym)}</h1><p class="note">${esc(p.name)}, ${p.fund ? usd(p.fund, 0) : 'na sucho'}</p>${why(p, 'p', 'style="margin-top:12px"')}<dl class="rows" style="margin-top:14px">${row('Wynik po kosztach', p.fund ? susd(p.pnl) : pct(p.sPnl, 2), cls(p.fund ? p.pnl : p.sPnl))}${p.para ? '' : row('Ruch ceny', pct(m, 2), cls(m)) + row('Na zero wychodzi po', pct(p.cost, 3)) + row('Wejście', px(p.px)) + row('Teraz', px(p.now)) + row('Stop', px(p.stop))}${p.tp ? row('Cel', px(p.tp)) : ''}${p.until ? row('Zamknie się najpóźniej', dt(p.until)) : ''}</dl><div class="brow"><button data-open="${p.sym}">Pokaż wykres</button>${p.fund ? `<button class="danger" data-close="${p.key}">Zamknij pozycję</button>` : ''}</div>`; D.querySelector('[data-x]').focus({ preventScroll: true });
+  D.innerHTML = `<button class="x" data-x>Zamknij</button><h1>${strona(p)} ${coin(p.sym)}</h1><p class="note">${esc(kto(p))}, ${p.fund ? usd(p.fund, 0) : 'na sucho'}</p>${why(p, 'p', 'style="margin-top:12px"')}<dl class="rows" style="margin-top:14px">${row('Wynik po kosztach', p.fund ? susd(p.pnl) : pct(p.sPnl, 2), cls(p.fund ? p.pnl : p.sPnl))}${p.para ? '' : row('Ruch ceny', pct(m, 2), cls(m)) + row('Na zero wychodzi po', pct(p.cost, 3)) + row('Wejście', px(p.px)) + row('Teraz', px(p.now)) + row('Stop', px(p.stop))}${p.tp ? row('Cel', px(p.tp)) : ''}${p.until ? row('Zamknie się najpóźniej', dt(p.until)) : ''}</dl><div class="brow"><button data-open="${p.sym}">Pokaż wykres</button>${p.fund ? `<button class="danger" data-close="${p.key}">Zamknij pozycję</button>` : ''}</div>`; D.querySelector('[data-x]').focus({ preventScroll: true });
 }
 function brain(b) {
   const w = b.w, H1 = [], iy = i => 18 + i * 24, hy = i => 48 + i * 36; for (let q = 0; q < 4; q++) { let s = w[q * 9 + 8]; for (let j = 0; j < 8; j++) s += w[q * 9 + j] * b.x[j]; H1.push(Math.tanh(s)); } const co = v => v > 0 ? css('--up') : css('--down'); let g = '';
@@ -245,11 +246,12 @@ const swarm = new Swarm($('#swarm-bg'), $('#swarm'), {
     else { const n = h.node, k = S.st.pos.filter(p => p.sym === n.sym); put(t, `<b>${n.name}</b>${n.px ? px(n.px) + ' $, doba ' + pct(n.ch) : ''}<br>Obrót 24 h: ${big(n.vol)} $<br>Kupujący: ${Math.round(100 * n.flow[0] / (n.flow[0] + n.flow[1]))}%<br>Agenci z pozycją: ${k.length}`); }
     const w = t.offsetWidth, W = $('.stage').clientWidth; t.style.left = Math.min(W - w - 8, m[0] + 16) + 'px'; t.style.top = Math.max(6, m[1] - 20) + 'px';
   },
-  onPick(h) { if (h.core) location.hash = 'narada'; else if (h.bee?.port) location.hash = 'kompas'; else if (h.bee) h.bee.pos?.desk ? openPos(h.bee.pos.key) : openAgent(h.bee.id); else { cSel.sym = h.node.sym; location.hash = 'rynek'; } },
+  onPick(h) { if (h.core) location.hash = 'narada'; else if (h.bee?.port) location.hash = h.bee.name === 'Hexa' ? 'hexa' : 'kompas'; else if (h.bee) h.bee.pos?.desk ? openPos(h.bee.pos.key) : openAgent(h.bee.id); else { cSel.sym = h.node.sym; location.hash = 'rynek'; } },
 });
 const prices = (sym, tf, n) => fetch(`/api/${known(sym) ? 'candles' : 'hot'}?sym=${sym}&tf=${tf}&n=${n}`).then(r => r.json());
 const centrala = mountCentrala({ $, S, put, num, usd, susd, pct, cls, coin, esc, tr, age, when: dt, prices, theme, onPick: p => p.fund || p.desk ? openPos(p.key) : openAgent(p.id) }), pro = mountPro({ $, S, put, row, num, usd, susd, pct, px, big, cls, side, coin, theme });
 // Na stronie publicznej mapa dostaje licznik, ruch na niciach i podpisy. Na komputerze z botem ten plik nie jest nawet pobierany.
+swarm.hexa = hexa;
 let rich = null; if (document.querySelector('#zdalny')) import('./roj-strona.js').then(m => { rich = m.enrich(swarm, { S, coin, stage: $('.stage') }); window.__roj = rich; }).catch(() => {}), import('./liczniki.js').then(m => { window.__liczniki = m.roll(document.body); }).catch(() => {});
 addEventListener('motyw', dress);
 
