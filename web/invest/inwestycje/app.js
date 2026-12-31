@@ -287,6 +287,8 @@ on('tick', d => { S.p = d.p; swarm.tick(d); centrala.tick(d); scalp.lanes(); if 
 for (const k in ai.events) on(k, ai.events[k]);
 for (const k in scalp.events) on(k, scalp.events[k]);
 for (const k in komp.events) on(k, komp.events[k]);
+// Kto gra kontem, wiadomo dopiero stąd, więc podpisy pozycji i robotów rysują się jeszcze raz
+let grala = false; on('kompas', () => { if (hexa() === grala) return; grala = hexa(); if (S.st?.ready) drawState(); });
 for (const k in pil.events) on(k, pil.events[k]);
 for (const k in guide.events) on(k, guide.events[k]);
 on('evo', e => { S.evo = e; drawEvo(); });
